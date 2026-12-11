@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quebra-cabeça dos hooks</title>
+<meta name="claude:search" content="Guia interativo e quebra-cabeça para aprender os hooks de React, Vue e Angular, em português, inglês e espanhol. Começa com uma demo de contador que mostra qual código roda em cada framework, tem um jogo de encaixar peças de código e explicações em níveis: para crianças com ilustrações, júnior, pleno e sênior. Visual limpo com tema claro e escuro, ajuste de tamanho de texto e botão de voltar ao topo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calmo, didático, um degrau por vez — em três idiomas
+   IDEA: uma mesa de estudo com seções; o início é uma demo viva que mostra o que roda em cada framework
+   PICTURE: três painéis de código que acendem as linhas executadas a cada clique
+   COLOUR and TYPE: branco/tinta escura; ciano React, verde Vue, vermelho Angular; Space Grotesk + Inter + JetBrains Mono
+   LAYOUT: barra fixa com seções, idioma, tamanho de texto e tema; uma seção por vez; botão de subir */
+:root{color-scheme:light dark;--bg:light-dark(#f7f8fb,#0f1118);--card:light-dark(#fff,#171a23);--ink:light-dark(#141722,#e9ecf5);--mut:light-dark(#545b6e,#a3abc0);--line:light-dark(#e1e4ec,#2c3140);--re:light-dark(#0a6f94,#58c4dc);--vu:light-dark(#287a57,#42b883);--ng:light-dark(#b8002c,#ff6680);--sun:light-dark(#e0a800,#f5c542)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-hk=light]{color-scheme:light!important}:root[data-hk=dark]{color-scheme:dark!important}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}
+pre{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;line-height:1.55}
+p code,li code,td code{background:color-mix(in srgb,var(--line) 55%,transparent);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+a{color:inherit}button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:max(5vw,16px)}
+.r{--c:var(--re)}.v{--c:var(--vu)}.a{--c:var(--ng)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.skip{position:absolute;left:12px;top:-60px;z-index:20;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600}
+.skip:focus{top:10px}
+.nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:8px 18px}
+.brand{font:700 16px "Space Grotesk",sans-serif;white-space:nowrap;text-decoration:none;display:flex;gap:6px;align-items:center}
+.dots i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px;background:var(--c)}
+.links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.links a{flex:none;text-decoration:none;padding:16px 9px;font-size:14.5px;color:var(--mut);border-bottom:2px solid transparent}
+.links a:hover{color:var(--ink)}.links a[aria-current=page]{color:var(--ink);border-color:var(--ink);font-weight:600}
+.tools{display:flex;align-items:center;gap:6px;flex:none}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;padding:2px}
+.seg button{border:0;background:none;min-width:38px;min-height:36px;border-radius:999px;font-size:13px;font-weight:600;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ib{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:none;display:grid;place-items:center;font:600 14px "Space Grotesk",sans-serif}
+.ib:hover{border-color:var(--mut)}.ib svg{width:18px;height:18px}
+@media(max-width:760px){.nav .wrap{flex-wrap:wrap;padding-top:8px}.links{order:3;flex-basis:100%;margin-inline:-6px}.links a{padding:10px 8px}.brand{flex:1}}
+.view{display:none;padding-top:clamp(28px,5vw,64px);padding-bottom:96px;animation:fade .3s}
+.view.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.kicker{font-size:14px;color:var(--mut);margin:0 0 8px}
+.view h1{font-size:clamp(30px,4.6vw,48px)}.view h1:focus{outline:none}
+.lead{font-size:18px;color:var(--mut);max-width:62ch;margin:14px 0 0}
+.sec{margin-top:52px}.sec h2{font-size:24px;margin-bottom:10px}.sec>p,.sec li{max-width:70ch}
+.next{display:flex;justify-content:space-between;gap:12px;margin-top:64px;padding-top:24px;border-top:1px solid var(--line);flex-wrap:wrap}
+.next a{text-decoration:none;color:var(--mut);font-size:15px}.next a:hover{color:var(--ink)}.next b{display:block;color:var(--ink);font:600 17px "Space Grotesk",sans-serif}
+#toTop{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:9;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);box-shadow:0 6px 20px rgb(0 0 0/.15);display:grid;place-items:center;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .2s,transform .2s,visibility .2s}
+#toTop.on{opacity:1;visibility:visible;transform:none}#toTop svg{width:20px;height:20px}
+</style>
+<a class="skip" href="#main" id="skip">Pular para o conteúdo</a>
+<nav class="nav" id="nav" aria-label="Seções"><div class="wrap">
+  <a class="brand" href="#inicio"><span class="dots" aria-hidden="true"><i class="r"></i><i class="v"></i><i class="a"></i></span>Hooks</a>
+  <div class="links" id="links"></div>
+  <div class="tools">
+    <div class="seg" role="group" id="langs" aria-label="Idioma"><button data-lang="pt" lang="pt">PT</button><button data-lang="en" lang="en">EN</button><button data-lang="es" lang="es">ES</button></div>
+    <button class="ib" id="fontBtn" aria-label="Tamanho do texto">A+</button>
+    <button class="ib" id="themeBtn" aria-label="Tema"></button>
+  </div>
+</div></nav>
+
+<style>
+.demo{margin-top:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.pane{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.pane header{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px 8px}
+.pane header b{font:600 16px "Space Grotesk",sans-serif;color:var(--c)}.pane header span{font-size:13px;color:var(--mut)}
+.lines{padding:4px 0 10px;font:13px/1.5 "JetBrains Mono",monospace;flex:1}
+.ln{padding:2px 14px;white-space:pre;overflow:hidden;text-overflow:ellipsis;transition:background .5s;border-left:3px solid transparent}
+.ln.hit{background:color-mix(in srgb,var(--c) 18%,transparent);border-left-color:var(--c);transition:none}
+.pane footer{border-top:1px solid var(--line);padding:10px 14px;font-size:14px;display:flex;justify-content:space-between;color:var(--mut)}.pane footer b{color:var(--ink)}
+.ctl{display:flex;align-items:center;gap:18px;margin-top:22px;flex-wrap:wrap}
+.big{min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-weight:600;font-size:16px}
+.big:active{transform:scale(.97)}
+.ghost{min-height:44px;border:0;background:none;color:var(--mut);text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.say{font-size:15px;color:var(--mut);max-width:70ch;margin:14px 0 0;min-height:3em}
+.paths{margin-top:48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.path{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;transition:border-color .2s,transform .2s}
+.path:hover{border-color:var(--ink);transform:translateY(-2px)}
+.path b{display:block;font:600 17px "Space Grotesk",sans-serif}.path span{font-size:14px;color:var(--mut)}
+@media(max-width:780px){.demo{grid-template-columns:minmax(0,1fr)}.lines{font-size:12.5px}}
+.top{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+.stats{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--mut)}.stats b{color:var(--ink);font-weight:600;margin-right:4px}
+.bar{height:3px;background:var(--line);border-radius:3px;margin-top:20px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .4s}
+.game{margin-top:28px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+.board{display:grid;grid-template-columns:minmax(104px,.8fr) repeat(3,minmax(0,1fr));gap:6px}
+.hd{font:600 15px "Space Grotesk",sans-serif;padding:4px 0 10px;color:var(--c);border-bottom:2px solid var(--c);margin-bottom:6px}
+.rl{font:600 14px/1.25 "Space Grotesk",sans-serif;padding:10px 8px 10px 0;display:flex;flex-direction:column;justify-content:center}
+.rl small{font:400 12.5px/1.3 Inter,sans-serif;color:var(--mut);margin-top:3px}
+.slot{min-height:60px;border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px;background:var(--card);transition:background .2s,border-color .2s;text-align:left}
+.armed .slot:not(.done){border-color:color-mix(in srgb,var(--c) 50%,var(--line))}
+.slot.over{background:color-mix(in srgb,var(--c) 10%,var(--card))!important}
+.slot.done{border-color:color-mix(in srgb,var(--c) 40%,var(--line));background:color-mix(in srgb,var(--c) 7%,var(--card));color:var(--ink);justify-content:flex-start;cursor:default;animation:fade .35s}
+.slot.hint{animation:glow 1s 3}.slot.bad{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes glow{50%{box-shadow:0 0 0 3px var(--ink)}}
+.side{position:sticky;top:70px;display:grid;gap:26px}.side h2{font-size:16px;margin-bottom:12px}
+.pcs{display:flex;flex-wrap:wrap;gap:8px;max-height:400px;overflow:auto;padding:3px}
+.pc{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 10px;min-height:44px;text-align:left;font:13px "JetBrains Mono",monospace;transition:border-color .15s}
+.pc:hover{border-color:var(--mut)}.pc[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fb{border-top:1px solid var(--line);padding-top:20px;min-height:140px}
+.fb p{margin:8px 0 0;font-size:15px;color:var(--mut)}.fb pre{margin-top:8px}
+.tag{font-size:13px;font-weight:600;margin-right:8px;color:var(--c)}
+.ok{color:var(--vu)}.no{color:var(--ng)}.win{font-size:15px}
+@media(max-width:900px){.game{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}.pcs{max-height:210px}}
+@media(max-width:600px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}.corner{display:none}.rl{grid-column:1/-1;padding:10px 0 0;flex-direction:row;flex-wrap:wrap;gap:0 8px;align-items:baseline}.slot{min-height:54px;padding:6px 4px}.slot code{font-size:11.5px}.hd{font-size:13px}}
+.kid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:center;margin-top:44px}
+.kid.flip .art{order:2}
+.art{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center}
+.art svg{width:100%;height:auto;aspect-ratio:16/10;display:block}
+.kidbtn{margin:4px 0 6px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--vu);color:#fff;font-weight:600}
+:root[data-theme=dark]:not([data-hk=light]) .kidbtn,:root[data-hk=dark] .kidbtn{color:#0f1118}
+.kid h2{font-size:24px}.kid p{font-size:17px;margin:10px 0 0}.kid .is{font-size:14px;color:var(--mut);margin-top:12px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.trio>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.trio svg{width:100%;height:120px}.trio b{color:var(--c);font:600 17px "Space Grotesk",sans-serif}.trio p{margin:6px 0 0;font-size:15px}
+.svgt{font:600 15px "Space Grotesk",sans-serif;fill:var(--ink)}.svgs{font:13px Inter,sans-serif;fill:var(--mut)}
+@media(max-width:700px){.kid{grid-template-columns:minmax(0,1fr)}.kid.flip .art{order:0}.trio{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:flex;gap:2px;margin:14px 0 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{flex:none;border:0;background:none;padding:10px 14px;min-height:44px;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:500}
+.tabs button[aria-selected=true]{color:var(--c);border-color:var(--c);font-weight:600}
+.tabp{margin-top:12px}.tabp p{font-size:15px;color:var(--mut);margin:10px 0 0;max-width:70ch}
+.errs,.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.err,.flow>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.err h3,.flow h3{color:var(--c);font-size:16px}.err ul{margin:8px 0 0;padding-left:18px;font-size:15px}.err li{margin-bottom:8px}
+.chain{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:18px;font-size:14px}
+.chain li{padding:6px 10px;border-radius:6px;background:color-mix(in srgb,var(--c) 9%,transparent);position:relative}
+.chain li+li::before{content:"↓";position:absolute;top:-19px;left:50%;color:var(--mut);font-size:12px}
+ol.steps{padding-left:20px}ol.steps li{margin-bottom:8px}
+@media(max-width:780px){.errs,.flow{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:18px}
+th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:600 15px "Space Grotesk",sans-serif;color:var(--c,var(--ink))}
+td:first-child,th[scope=row]{font-weight:600;width:18%}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td,.stack th[scope=row]{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;width:auto!important}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;font-weight:600}.stack th[scope=row]{padding-inline-start:0;font-size:15px}}
+</style>
+<main id="main" tabindex="-1">
+  <section class="view wrap" id="v-inicio"></section>
+  <section class="view wrap" id="v-jogo"></section>
+  <section class="view wrap" id="v-crianca"></section>
+  <section class="view wrap" id="v-junior"></section>
+  <section class="view wrap" id="v-pleno"></section>
+  <section class="view wrap" id="v-senior"></section>
+  <section class="view wrap" id="v-comparar"></section>
+</main>
+<div class="sr" aria-live="polite" id="sr"></div>
+<button id="toTop" aria-label="Voltar ao topo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+
+<script>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FW={r:'React',v:'Vue',a:'Angular'};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const VIEWS=['inicio','jogo','crianca','junior','pleno','senior','comparar'];
+
+/* ===== código compartilhado (igual nos três idiomas) ===== */
+const DEMO={
+ r:['function Counter() {','  const [n, setN] = useState(0);','  const double = n * 2;','  console.log("render");','  return (','    <button>{n}</button>','  );','}'],
+ v:['<script setup>','const n = ref(0);','const double = computed(','  () => n.value * 2);','console.log("setup");','<\/script>','<template>','  <button>{{ n }}</button>'],
+ a:['class Counter {','  n = signal(0);','  double = computed(','    () => this.n() * 2);','  constructor() {','    console.log("init");','  }','  // <button>{{ n() }}</button>']};
+const HIT={r:[0,1,2,3,4,5,6,7],v:[7],a:[7]};
+const PZ=[
+ {r:'const [n, setN] = useState(0)',v:'const n = ref(0)',a:'n = signal(0)'},
+ {r:'const double = useMemo(() => n * 2, [n])',v:'const double = computed(() => n.value * 2)',a:'double = computed(() => this.n() * 2)'},
+ {r:'useEffect(() => { … }, [n])',v:'watch(n, (now, before) => { … })',a:'effect(() => console.log(this.n()))'},
+ {r:'useEffect(() => { … }, [])',v:'onMounted(() => { … })',a:'ngOnInit() { … }'},
+ {r:'useEffect(() => { return () => clearInterval(id) }, [])',v:'onUnmounted(() => clearInterval(id))',a:'ngOnDestroy() { … }'},
+ {r:'const el = useRef(null)',v:"const el = useTemplateRef('field')",a:"field = viewChild<ElementRef>('field')"},
+ {r:'const theme = useContext(ThemeContext)',v:"const theme = inject('theme')",a:'theme = inject(ThemeService)'},
+ {r:'function useCounter() { useState… }',v:'export function useCounter() { ref… }',a:"@Injectable({ providedIn: 'root' }) class CounterService"}];
+const CODE={
+ jr:{
+  r:`import { useState, useEffect } from 'react';
+
+function Counter() {
+  const [n, setN] = useState(0);
+
+  useEffect(() => {
+    document.title = \`Clicks: \${n}\`;
+  }, [n]);
+
+  return <button onClick={() => setN(n + 1)}>{n}</button>;
+}`,
+  v:`<script setup>
+import { ref, watchEffect } from 'vue';
+
+const n = ref(0);
+
+watchEffect(() => {
+  document.title = \`Clicks: \${n.value}\`;
+});
+<\/script>
+
+<template>
+  <button @click="n++">{{ n }}</button>
+</template>`,
+  a:`import { Component, signal, effect } from '@angular/core';
+
+@Component({
+  selector: 'app-counter',
+  template: \`<button (click)="add()">{{ n() }}</button>\`,
+})
+export class Counter {
+  n = signal(0);
+
+  constructor() {
+    effect(() => document.title = \`Clicks: \${this.n()}\`);
+  }
+
+  add() { this.n.update(v => v + 1); }
+}`},
+ staleBug:c=>`useEffect(() => {
+  const id = setInterval(() => setN(n + 1), 1000); // ${c}
+  return () => clearInterval(id);
+}, []);`,
+ staleOk:`useEffect(() => {
+  const id = setInterval(() => setN(prev => prev + 1), 1000);
+  return () => clearInterval(id);
+}, []);`,
+ staleVA:`// Vue
+onMounted(() => { id = setInterval(() => n.value++, 1000) });
+// Angular
+id = setInterval(() => this.n.update(v => v + 1), 1000);`,
+ clean:{
+  r:`useEffect(() => {
+  const ctrl = new AbortController();
+  fetch(\`/api/user/\${id}\`, { signal: ctrl.signal }).then(...);
+  return () => ctrl.abort();
+}, [id]);`,
+  v:`watch(id, (newId, _, onCleanup) => {
+  const ctrl = new AbortController();
+  fetch(\`/api/user/\${newId}\`, { signal: ctrl.signal }).then(...);
+  onCleanup(() => ctrl.abort());   // Vue 3.5+: onWatcherCleanup()
+}, { immediate: true });`,
+  a:`effect((onCleanup) => {
+  const ctrl = new AbortController();
+  fetch(\`/api/user/\${this.id()}\`, { signal: ctrl.signal }).then(...);
+  onCleanup(() => ctrl.abort());
+});
+// resource() / httpResource()`},
+ derive:`// ❌ React:   useEffect(() => setTotal(items.reduce(...)), [items])
+// ✅ React:   const total = items.reduce(...)      // useMemo
+// ✅ Vue:     const total = computed(() => items.value.reduce(...))
+// ✅ Angular: total = computed(() => this.items().reduce(...))`
+};
+
+/* ===== textos por idioma ===== */
+const T={
+pt:{html:'pt-BR',title:'Quebra-cabeça dos hooks',skip:'Pular para o conteúdo',navL:'Seções',langL:'Idioma',
+ nav:['Início','Quebra-cabeça','Para crianças','Júnior','Pleno','Sênior','Comparativo'],
+ font:p=>`Tamanho do texto: ${p}%. Aumentar`,toDark:'Ativar tema escuro',toLight:'Ativar tema claro',top:'Voltar ao topo',prev:'Anterior',next:'Próximo',
+ home:{k:'React · Vue · Angular',h:'O mesmo contador, três jeitos de pensar',lead:'Aperte o botão e veja quais linhas de código cada framework executa de novo. Essa é a diferença que explica todo o resto.',
+  lines:'Linhas executadas',btn:'Contador',zero:'Zerar',init:'Ao carregar a página, os três executaram tudo uma vez. Agora clique em +1.',
+  say:['React executou a função inteira de novo (8 linhas). Vue e Angular só atualizaram o pedaço da tela que mostra o número.','Repare no console.log: no React ele roda a cada clique; no Vue e no Angular rodou uma única vez, lá no começo.','Por isso o React precisa de arrays de dependências e memoização, enquanto Vue e Angular rastreiam dependências sozinhos.','Isso não quer dizer que o React é lento: o Virtual DOM só aplica no DOM o que mudou. A diferença é quanto JavaScript roda.'],
+  paths:[['jogo','Quebra-cabeça','Encaixe 24 peças de código'],['crianca','Para crianças','Com desenhos e comparações'],['junior','Júnior','O básico e os erros comuns'],['pleno','Pleno','Dependências, limpeza, reúso'],['senior','Sênior','Modelos de reatividade e trade-offs']]},
+ game:{h:'Quebra-cabeça',lead:'Toque numa peça e depois no espaço certo, ou arraste. A linha diz o que a peça faz, a coluna diz de qual framework ela é. No teclado: Tab até a peça, Enter, depois Tab até o espaço e Enter.',
+  placed:'encaixadas',errs:'erros',hints:'dicas',pieces:'Peças',hint:'Dica',reset:'Recomeçar',empty:'vazio',trayEmpty:'Bandeja vazia. Muito bem!',
+  intro:'<h2>Dica de leitura</h2><p>Repare nos detalhes: <code>.value</code> é coisa do Vue, <code>n()</code> chamando um signal é Angular, e arrays de dependências <code>[n]</code> são React.</p>',
+  ok:'Encaixou!',no:'Não encaixa',chosen:'Peça escolhida',chosenP:'Agora escolha o espaço onde ela se encaixa.',pickFirst:'Escolha uma peça primeiro',pickFirstP:'Selecione uma peça e depois um espaço do tabuleiro.',hintH:'Dica',hintP:'O espaço piscando é o lugar desta peça.',
+  mRow:(r,f)=>`O conceito está certo (${r}), mas essa peça não é de ${f}. Repare na sintaxe.`,mFw:(f,r)=>`O framework está certo (${f}), mas essa peça faz outra coisa, não "${r}".`,mNone:'Nem o conceito nem o framework batem. Olhe a sintaxe com calma.',
+  win:(e)=>`<b>Quebra-cabeça completo!</b> ${e===0?'Sem nenhum erro.':e+' erro(s) no caminho.'} Veja o <a href="#comparar">comparativo</a> ou suba de nível em <a href="#senior">Sênior</a>.`,
+  rows:[['Estado local','valor que muda e redesenha a tela',['useState devolve o valor e uma função para trocá-lo. Trocar o valor faz a função do componente rodar de novo.','ref cria uma caixa reativa. Lê e escreve via n.value (no template o .value some).','signal é lido chamando n() e alterado com n.set(1) ou n.update(x => x + 1).']],
+   ['Valor derivado','calculado a partir de outro',['useMemo só recalcula quando algo do array de dependências muda. Você lista as dependências à mão.','computed descobre sozinho que depende de n e guarda o resultado em cache.','Mesmo nome do Vue, mesma ideia: rastreia automaticamente os signals lidos lá dentro.']],
+   ['Efeito colateral','reagir a mudanças (log, fetch…)',['Roda depois da renderização, sempre que algo em [n] mudar.','watch observa uma fonte explícita e recebe o valor novo e o antigo. watchEffect rastreia sozinho.','effect reexecuta quando qualquer signal lido dentro dele muda. Precisa ser criado num contexto de injeção (ex.: constructor).']],
+   ['Ao montar','componente apareceu na tela',['Não existe hook "onMount": é um useEffect com array vazio, que roda só uma vez.','Hook de ciclo de vida dedicado, chamado dentro do setup.','Método da classe (interface OnInit). Roda depois que os inputs iniciais chegam.']],
+   ['Ao desmontar','limpeza: timers, listeners',['A limpeza é a função que o próprio efeito retorna.','Hook dedicado, par do onMounted.','Método da classe (interface OnDestroy). Alternativa moderna: inject(DestroyRef).onDestroy(fn).']],
+   ['Referência ao DOM','pegar um elemento do template',['useRef guarda um valor mutável que não causa nova renderização; com <input ref={el}>, el.current aponta para o elemento.','Vue 3.5+: liga ao elemento com ref="field" no template.','Query baseada em signal que encontra #field no template (substitui o decorador @ViewChild).']],
+   ['Dados compartilhados','pegar algo de um ancestral',['Lê o valor do Provider mais próximo acima na árvore.','Par de provide/inject: um ancestral faz provide("theme", valor).','Injeção de dependência: o sistema de DI do Angular entrega a instância do serviço.']],
+   ['Lógica reutilizável','extrair e compartilhar comportamento',['Custom hook: função que começa com "use" e chama outros hooks.','Composable: mesma convenção "use", mas roda uma vez dentro do setup.','Service: uma classe injetável. Pode ter signals por dentro e ser compartilhada entre componentes.']]]},
+ kid:{k:'Para quem tem 10 anos (ou quer começar do zero)',h:'Hooks são superpoderes para um pedaço de tela',
+  lead:'Um site é feito de pecinhas, como um Lego. Cada pecinha (um botão, um placar, uma lista) se chama <b>componente</b>. Os hooks dão poderes a essas pecinhas: lembrar coisas, reagir quando algo muda e saber quando apareceram ou sumiram.',
+  goals:'GOLS',goalBtn:'Marcar gol +1',bark:'Au au!',on:'entrou: acende',off:'saiu: apaga',
+  a1:'Placar mostrando o número de gols',a2:'Uma campainha tocando e um cachorro latindo',a3:'Dois quartos: com a porta aberta a lâmpada está acesa; com a porta fechada, apagada',
+  s1:['Estado: a memória da pecinha','<p>Imagine o placar de um jogo. Ele precisa <b>lembrar</b> quantos gols já saíram. Quando sai um gol, o número muda e todo mundo vê o placar novo.</p><p>Isso é o <b>estado</b>. Aperte o botão verde para marcar um gol!</p><p class="is">No código: <code>useState</code> (React), <code>ref</code> (Vue), <code>signal</code> (Angular).</p>'],
+  s2:['Efeito: quando uma coisa acontece, outra acontece','<p>Quando alguém toca a campainha, o cachorro late. Você não precisa mandar o cachorro latir: ele <b>reage sozinho</b> ao som.</p><p>Um <b>efeito</b> é isso: “sempre que o placar mudar, toque uma música”.</p><p class="is">No código: <code>useEffect</code>, <code>watch</code>, <code>effect</code>.</p>'],
+  s3:['Montar e desmontar: chegar e sair','<p>Quando você entra no quarto, acende a luz. Quando sai, apaga, para não gastar energia à toa.</p><p>A pecinha da tela faz igual: quando <b>aparece</b> (monta), pode ligar um relógio; quando <b>some</b> (desmonta), precisa desligar.</p><p class="is">No código: <code>onMounted</code>/<code>onUnmounted</code> (Vue), <code>ngOnInit</code>/<code>ngOnDestroy</code> (Angular) e <code>useEffect</code> com limpeza (React).</p>'],
+  diffH:'E qual a diferença entre os três?',diffP:'Os três fazem as mesmas coisas, só que de um jeito diferente. Imagine três professores atualizando a lousa quando um aluno faz mais um ponto:',
+  trio:['Apaga a lousa <b>inteira</b> e escreve tudo de novo. Parece trabalhoso, mas ele é rápido e assim nunca esquece nada.','Usa um quadro de <b>post-its mágicos</b>. Só o post-it que mudou é trocado; o resto fica parado.','É uma <b>escola organizada</b>: tem secretaria (que guarda e entrega coisas), sinal de entrada e de saída, e agora também post-its mágicos (os signals).']},
+ jr:{k:'Nível júnior',h:'O que é um hook e como usar sem se perder',lead:'Hooks (no Vue, “composables”) são funções que ligam o seu componente ao sistema de reatividade do framework: guardar estado, calcular valores derivados, rodar efeitos e reagir ao ciclo de vida.',
+  s1:'O mesmo contador nos três',notes:['Você nunca altera <code>n</code> direto: chama <code>setN</code>, e o React executa a função <code>Counter</code> de novo com o valor novo.','No script você usa <code>n.value</code>; no template o Vue tira o <code>.value</code> para você. Pode alterar direto: <code>n.value++</code>.','Um signal é lido <b>chamando</b> como função: <code>n()</code>. Para mudar, use <code>set</code> ou <code>update</code>.'],
+  s2:'Os erros que todo júnior comete (e tudo bem)',
+  errs:[['Chamar hook dentro de <code>if</code> ou laço. Hooks ficam sempre no topo da função.','Mutar o estado: <code>list.push(x)</code> não redesenha. Use <code>setList([...list, x])</code>.','Esquecer uma variável no array de dependências do <code>useEffect</code>.'],['Esquecer o <code>.value</code> no script e comparar o objeto <code>ref</code> em vez do valor.','Desestruturar um <code>reactive()</code>: <code>const { a } = state</code> perde a reatividade. Use <code>toRefs</code>.','Usar <code>watch</code> quando um <code>computed</code> resolveria.'],['Esquecer os parênteses no template: <code>{{ n }}</code> mostra a função; o certo é <code>{{ n() }}</code>.','Mudar um objeto por dentro do signal sem <code>set</code>/<code>update</code>: o Angular não percebe.','Criar <code>effect()</code> fora do constructor ou de um contexto de injeção.']],
+  s3:'Ordem sugerida de estudo',steps:['<b>Estado</b>: <code>useState</code> / <code>ref</code> / <code>signal</code>.','<b>Valor derivado</b>: <code>useMemo</code> / <code>computed</code> / <code>computed</code>. Prefira derivar a duplicar estado.','<b>Efeitos</b>: só para falar com o mundo de fora (título, API, timers, localStorage).','<b>Ciclo de vida</b>: montar e desmontar, sempre limpando o que você ligou.','<b>Compartilhar</b>: contexto / <code>provide</code>+<code>inject</code> / services.'],
+  after:'Depois disso, jogue o <a href="#jogo">quebra-cabeça</a>: se você acertar sem dicas, está pronto para o nível pleno.'},
+ pl:{k:'Nível pleno',h:'Dependências, limpeza e reúso: onde os bugs moram',lead:'Você já usa os hooks. Agora o foco é entender <b>quando</b> o código roda e <b>o que ele enxerga</b>, porque é aí que aparecem os bugs difíceis.',
+  s1:'1. Closure velha (stale closure)',p1:'No React, cada render cria variáveis novas. Uma função criada num render “vê” os valores daquele render para sempre. No Vue e no Angular você lê a fonte viva (<code>n.value</code>, <code>n()</code>), então esse problema praticamente não existe.',
+  tBug:'React (bug)',tOk:'React (certo)',cm:'n é sempre 0 aqui!',nBug:'O contador trava em 1: o intervalo enxerga o <code>n</code> do primeiro render.',nOk:'A forma funcional recebe sempre o valor mais recente, sem precisar de <code>n</code> nas dependências.',nVA:'O setup do Vue e a classe do Angular rodam uma vez; a referência ao estado é sempre a mesma.',
+  s2:'2. Limpe o que você ligou',p2:'Requisição que volta depois que o usuário trocou de tela é a fonte clássica de dados errados. Os três oferecem um jeito de cancelar quando o efeito roda de novo ou o componente sai:',
+  s3:'3. Derive, não sincronize',p3:'Um sinal de alerta: um efeito cujo único trabalho é copiar um estado para outro. Isso causa renders extras e momentos de dado inconsistente. Use o valor derivado:',p3b:'No Angular, quando um valor derivado também precisa poder ser editado (ex.: item selecionado que reseta quando a lista muda), existe o <code>linkedSignal()</code>.',
+  s4:'4. Reúso: cada chamada cria um estado novo?',p4:'Diferença importante e pouco comentada:',l4:['<b>Custom hook (React)</b> e <b>composable (Vue)</b>: cada componente que chama <code>useCart()</code> ganha a <b>sua própria cópia</b> do estado. Para compartilhar, suba o estado (contexto, store ou, no Vue, um estado criado fora da função).','<b>Service (Angular)</b> com <code>providedIn: \'root\'</code> é <b>uma instância só</b> para o app inteiro. Para ter uma cópia por componente, declare em <code>providers</code> do componente.'],
+  s5:'5. Observar com precisão',l5:['<b>Vue</b>: <code>watch</code> observa fontes explícitas e dá o valor antigo; <code>watchEffect</code> rastreia tudo que ler. Use <code>watch</code> quando quiser controle.','<b>Angular</b>: dentro de um <code>effect</code>, use <code>untracked(() =&gt; ...)</code> para ler um signal sem criar dependência.','<b>React</b>: o lint <code>react-hooks/exhaustive-deps</code> é seu amigo. Se você “precisa” desligá-lo, quase sempre o efeito está fazendo coisa demais.']},
+ sr:{k:'Nível sênior',h:'Três modelos de reatividade e o que eles custam',lead:'A API dos hooks é a superfície. A decisão de verdade é o modelo: quem descobre o que mudou, com que granularidade e quando o trabalho é agendado.',
+  s1:'1. Do clique ao DOM',chain:[['setState agenda o update (com batching)','Re-executa o componente e os filhos','Diff do Virtual DOM','Commit no DOM, depois os efeitos'],['Proxy detecta a escrita em .value','Marca só efeitos e componentes que leram','Re-render do componente afetado (VDOM)','Flush no scheduler (pre/post)'],['signal.set() marca consumidores sujos','Notifica o scheduler (zoneless)','Change detection nas views marcadas','Effects rodam no ciclo agendado']],
+  p1:'React trabalha com <b>snapshots imutáveis</b>: cada render é uma função pura do estado, o que facilita concorrência e previsibilidade, mas a granularidade é o componente. Vue e Angular usam um <b>grafo de dependências push-pull</b>: a escrita só marca o que está sujo, e os <code>computed</code> recalculam sob demanda, sem glitches.',
+  s2:'2. Onde cada ecossistema está agora',l2:['<b>React Compiler</b>: a versão 1.0 estável saiu em outubro de 2025 e aplica memoização automática no build. <code>useMemo</code>/<code>useCallback</code>/<code>React.memo</code> manuais viram exceção, desde que o código siga as regras do React (pureza, imutabilidade).','<b>Angular zoneless</b>: a detecção de mudanças sem zone.js ficou estável na v20.2 e virou padrão a partir da v21. As atualizações dependem de notificações explícitas (signals, eventos de template, <code>AsyncPipe</code>, <code>markForCheck</code>), o que torna signals praticamente obrigatórios em código novo.','<b>Vue Vapor Mode</b>: compila componentes direto para operações de DOM, sem Virtual DOM. É opt-in por componente e, no fim de 2026, ainda está na fase release candidate do Vue 3.6, ou seja, não é recomendado para produção.'],
+  s3:'3. Agendamento e armadilhas de produção',l3:['<b>React StrictMode</b> monta, desmonta e monta de novo em dev. Se o seu efeito quebra com isso, ele não é idempotente e vai quebrar com Suspense, Activity ou Fast Refresh.','<b>Transições</b> (<code>useTransition</code>, <code>useDeferredValue</code>) marcam updates como interrompíveis. Não há equivalente direto em Vue/Angular, onde a granularidade fina reduz a necessidade.','<b>Vue</b>: o <code>flush</code> do watcher decide se você vê o DOM antigo (<code>\'pre\'</code>, padrão) ou o atualizado (<code>\'post\'</code>). <code>nextTick()</code> espera o próximo flush.','<b>Angular</b>: <code>effect()</code> não serve para propagar estado entre signals; para isso use <code>computed</code> ou <code>linkedSignal</code>. Effects são para efeitos colaterais de verdade (DOM manual, logs, storage).','<b>Vazamentos</b>: watchers criados de forma assíncrona no Vue (depois de um <code>await</code> no setup) não param sozinhos; effects criados fora de contexto no Angular precisam de <code>injector</code> e destruição manual.'],
+  s4:'4. Critérios de decisão',l4:['<b>Time e contratação</b>: React tem o maior ecossistema; Angular traz opinião forte (DI, roteador, forms, testes) que reduz debates em times grandes; Vue tem a curva de entrada mais suave.','<b>Estado de servidor</b>: nos três, cache de dados remotos deve ficar fora dos hooks de UI (TanStack Query existe para React, Vue e Angular; o Angular também tem <code>httpResource</code>).','<b>Testes</b>: React Testing Library com <code>act()</code>; Vue Test Utils com <code>flushPromises</code>/<code>nextTick</code>; Angular TestBed, preferindo <code>await fixture.whenStable()</code> a <code>detectChanges()</code> em apps zoneless.','<b>Regra de bolso</b>: se o problema é “renderiza demais”, o React pede ferramentas (compiler, memo, divisão de componentes); Vue e Angular resolvem por construção. Se o problema é “não sei por que atualizou”, o React costuma ser mais fácil de depurar, porque o fluxo é explícito.']},
+ cmp:{k:'Resumo',h:'Lado a lado',lead:'Versões consideradas: React 19, Vue 3.5 e Angular 20 ou mais novo.',head:'Aspecto',test:'Teste o que aprendeu',
+  rows:[['Quando o código roda','Função inteira a cada render','setup roda uma vez','Classe criada uma vez'],['Dependências','Manuais, no array [deps]','Automáticas (rastreia leituras)','Automáticas nos signals'],['Ler / escrever estado','n / setN(1) (imutável)','n.value / n.value = 1','n() / n.set(1) ou n.update()'],['Ciclo de vida','Tudo via useEffect','onMounted, onUpdated, onUnmounted…','ngOnInit, ngOnChanges, ngOnDestroy…'],['Regra principal','Hooks só no topo, nunca em if/laço','Chamar composables de forma síncrona no setup','inject() e effect() só em contexto de injeção'],['Reaproveitar lógica','Custom hooks (useX), estado por chamada','Composables (useX), estado por chamada','Services + DI, singleton por padrão'],['Evitar recálculo','React Compiler ou useMemo/useCallback','Cache do computed','Cache do computed'],['Granularidade de update','Componente (Virtual DOM)','Componente (VDOM); Vapor Mode em RC','View marcada (signals + zoneless)']]}},
+
+en:{html:'en',title:'Hooks puzzle',skip:'Skip to content',navL:'Sections',langL:'Language',
+ nav:['Home','Puzzle','For kids','Junior','Mid-level','Senior','Comparison'],
+ font:p=>`Text size: ${p}%. Increase`,toDark:'Switch to dark theme',toLight:'Switch to light theme',top:'Back to top',prev:'Previous',next:'Next',
+ home:{k:'React · Vue · Angular',h:'One counter, three ways of thinking',lead:'Press the button and watch which lines of code each framework runs again. That difference explains everything else.',
+  lines:'Lines executed',btn:'Counter',zero:'Reset',init:'When the page loaded, all three ran everything once. Now click +1.',
+  say:['React ran the whole function again (8 lines). Vue and Angular only updated the bit of the screen that shows the number.','Look at console.log: in React it runs on every click; in Vue and Angular it ran a single time, at the start.','That is why React needs dependency arrays and memoization, while Vue and Angular track dependencies on their own.','This does not make React slow: the Virtual DOM only touches the DOM where something changed. The difference is how much JavaScript runs.'],
+  paths:[['jogo','Puzzle','Fit 24 pieces of code'],['crianca','For kids','With drawings and analogies'],['junior','Junior','The basics and common mistakes'],['pleno','Mid-level','Dependencies, cleanup, reuse'],['senior','Senior','Reactivity models and trade-offs']]},
+ game:{h:'Puzzle',lead:'Tap a piece, then the right slot, or drag it. The row says what the piece does, the column says which framework it belongs to. With a keyboard: Tab to a piece, Enter, then Tab to a slot and Enter.',
+  placed:'placed',errs:'mistakes',hints:'hints',pieces:'Pieces',hint:'Hint',reset:'Start over',empty:'empty',trayEmpty:'Tray is empty. Well done!',
+  intro:'<h2>Reading tip</h2><p>Watch the details: <code>.value</code> is a Vue thing, calling a signal like <code>n()</code> is Angular, and dependency arrays like <code>[n]</code> are React.</p>',
+  ok:'It fits!',no:'Doesn’t fit',chosen:'Piece selected',chosenP:'Now pick the slot where it fits.',pickFirst:'Pick a piece first',pickFirstP:'Select a piece, then a slot on the board.',hintH:'Hint',hintP:'The blinking slot is where this piece goes.',
+  mRow:(r,f)=>`Right concept (${r}), but this piece is not ${f}. Look at the syntax.`,mFw:(f,r)=>`Right framework (${f}), but this piece does something else, not "${r}".`,mNone:'Neither the concept nor the framework match. Read the syntax calmly.',
+  win:(e)=>`<b>Puzzle complete!</b> ${e===0?'Not a single mistake.':e+' mistake(s) along the way.'} See the <a href="#comparar">comparison</a> or level up in <a href="#senior">Senior</a>.`,
+  rows:[['Local state','a value that changes and redraws the screen',['useState returns the value and a function to replace it. Replacing it runs the component function again.','ref creates a reactive box. Read and write through n.value (the template unwraps .value).','A signal is read by calling n() and changed with n.set(1) or n.update(x => x + 1).']],
+   ['Derived value','computed from another value',['useMemo only recalculates when something in the dependency array changes. You list dependencies by hand.','computed figures out on its own that it depends on n, and caches the result.','Same name as Vue, same idea: it automatically tracks the signals read inside it.']],
+   ['Side effect','react to changes (log, fetch…)',['Runs after rendering, whenever something in [n] changes.','watch observes an explicit source and receives the new and old values. watchEffect tracks on its own.','effect re-runs when any signal read inside it changes. It must be created in an injection context (e.g. the constructor).']],
+   ['On mount','the component appeared on screen',['There is no "onMount" hook: it is a useEffect with an empty array, which runs once.','A dedicated lifecycle hook, called inside setup.','A class method (OnInit interface). Runs after the initial inputs arrive.']],
+   ['On unmount','cleanup: timers, listeners',['Cleanup is the function the effect itself returns.','A dedicated hook, the pair of onMounted.','A class method (OnDestroy interface). Modern alternative: inject(DestroyRef).onDestroy(fn).']],
+   ['DOM reference','grab an element from the template',['useRef holds a mutable value that does not cause a re-render; with <input ref={el}>, el.current points to the element.','Vue 3.5+: binds to the element with ref="field" in the template.','A signal-based query that finds #field in the template (replaces the @ViewChild decorator).']],
+   ['Shared data','get something from an ancestor',['Reads the value of the nearest Provider above in the tree.','The provide/inject pair: an ancestor calls provide("theme", value).','Dependency injection: Angular’s DI system hands over the service instance.']],
+   ['Reusable logic','extract and share behaviour',['Custom hook: a function starting with "use" that calls other hooks.','Composable: same "use" convention, but it runs once inside setup.','Service: an injectable class. It can hold signals and be shared across components.']]]},
+ kid:{k:'For 10-year-olds (or anyone starting from scratch)',h:'Hooks are superpowers for a piece of the screen',
+  lead:'A website is made of little pieces, like Lego. Each piece (a button, a scoreboard, a list) is called a <b>component</b>. Hooks give these pieces powers: remembering things, reacting when something changes, and knowing when they appeared or disappeared.',
+  goals:'GOALS',goalBtn:'Score a goal +1',bark:'Woof!',on:'walk in: light on',off:'walk out: light off',
+  a1:'Scoreboard showing the number of goals',a2:'A doorbell ringing and a dog barking',a3:'Two rooms: with the door open the lamp is on; with the door closed it is off',
+  s1:['State: the piece’s memory','<p>Picture the scoreboard at a game. It has to <b>remember</b> how many goals were scored. When a goal happens, the number changes and everyone sees the new score.</p><p>That is <b>state</b>. Press the green button to score a goal!</p><p class="is">In code: <code>useState</code> (React), <code>ref</code> (Vue), <code>signal</code> (Angular).</p>'],
+  s2:['Effect: when one thing happens, another follows','<p>When someone rings the doorbell, the dog barks. Nobody has to tell the dog to bark: it <b>reacts by itself</b> to the sound.</p><p>An <b>effect</b> is exactly that: “whenever the score changes, play a song”.</p><p class="is">In code: <code>useEffect</code>, <code>watch</code>, <code>effect</code>.</p>'],
+  s3:['Mount and unmount: arriving and leaving','<p>When you walk into your room, you turn on the light. When you leave, you turn it off so you don’t waste energy.</p><p>A piece of the screen does the same: when it <b>appears</b> (mounts), it can start a clock; when it <b>goes away</b> (unmounts), it must stop it.</p><p class="is">In code: <code>onMounted</code>/<code>onUnmounted</code> (Vue), <code>ngOnInit</code>/<code>ngOnDestroy</code> (Angular) and <code>useEffect</code> with cleanup (React).</p>'],
+  diffH:'So what’s different between the three?',diffP:'All three do the same jobs, just in different ways. Imagine three teachers updating the board when a student scores one more point:',
+  trio:['Erases the <b>whole</b> board and writes everything again. Sounds like a lot of work, but it is fast and never forgets anything.','Uses a board of <b>magic sticky notes</b>. Only the note that changed is swapped; the rest stays put.','Runs an <b>organised school</b>: there’s an office (that keeps and hands out things), a bell to start and end, and now magic sticky notes too (signals).']},
+ jr:{k:'Junior level',h:'What a hook is and how to use one without getting lost',lead:'Hooks (in Vue, “composables”) are functions that connect your component to the framework’s reactivity system: keeping state, computing derived values, running effects and reacting to the lifecycle.',
+  s1:'The same counter in all three',notes:['You never change <code>n</code> directly: you call <code>setN</code>, and React runs the <code>Counter</code> function again with the new value.','In the script you use <code>n.value</code>; in the template Vue unwraps <code>.value</code> for you. You can change it directly: <code>n.value++</code>.','A signal is read by <b>calling</b> it like a function: <code>n()</code>. To change it, use <code>set</code> or <code>update</code>.'],
+  s2:'Mistakes every junior makes (and that’s fine)',
+  errs:[['Calling a hook inside an <code>if</code> or loop. Hooks always go at the top of the function.','Mutating state: <code>list.push(x)</code> does not redraw. Use <code>setList([...list, x])</code>.','Forgetting a variable in the <code>useEffect</code> dependency array.'],['Forgetting <code>.value</code> in the script and comparing the <code>ref</code> object instead of its value.','Destructuring a <code>reactive()</code>: <code>const { a } = state</code> loses reactivity. Use <code>toRefs</code>.','Using <code>watch</code> where a <code>computed</code> would do.'],['Forgetting the parentheses in the template: <code>{{ n }}</code> shows the function; the right way is <code>{{ n() }}</code>.','Changing an object inside a signal without <code>set</code>/<code>update</code>: Angular won’t notice.','Creating <code>effect()</code> outside the constructor or an injection context.']],
+  s3:'Suggested study order',steps:['<b>State</b>: <code>useState</code> / <code>ref</code> / <code>signal</code>.','<b>Derived values</b>: <code>useMemo</code> / <code>computed</code> / <code>computed</code>. Prefer deriving over duplicating state.','<b>Effects</b>: only to talk to the outside world (title, API, timers, localStorage).','<b>Lifecycle</b>: mount and unmount, always cleaning up what you started.','<b>Sharing</b>: context / <code>provide</code>+<code>inject</code> / services.'],
+  after:'Then play the <a href="#jogo">puzzle</a>: if you get it right without hints, you are ready for the mid-level.'},
+ pl:{k:'Mid-level',h:'Dependencies, cleanup and reuse: where the bugs live',lead:'You already use hooks. Now the focus is understanding <b>when</b> code runs and <b>what it can see</b>, because that is where the hard bugs come from.',
+  s1:'1. Stale closures',p1:'In React, every render creates new variables. A function created in one render “sees” that render’s values forever. In Vue and Angular you read the live source (<code>n.value</code>, <code>n()</code>), so this problem barely exists.',
+  tBug:'React (bug)',tOk:'React (fixed)',cm:'n is always 0 here!',nBug:'The counter gets stuck at 1: the interval sees <code>n</code> from the first render.',nOk:'The functional form always receives the latest value, with no need for <code>n</code> in the dependencies.',nVA:'Vue’s setup and Angular’s class run once; the reference to state is always the same.',
+  s2:'2. Clean up what you start',p2:'A request that comes back after the user moved to another screen is the classic source of wrong data. All three let you cancel when the effect re-runs or the component leaves:',
+  s3:'3. Derive, don’t sync',p3:'A warning sign: an effect whose only job is to copy one state into another. It causes extra renders and moments of inconsistent data. Use a derived value:',p3b:'In Angular, when a derived value must also be editable (e.g. a selected item that resets when the list changes), there is <code>linkedSignal()</code>.',
+  s4:'4. Reuse: does each call create new state?',p4:'An important, rarely mentioned difference:',l4:['<b>Custom hook (React)</b> and <b>composable (Vue)</b>: each component that calls <code>useCart()</code> gets <b>its own copy</b> of the state. To share it, lift the state (context, a store or, in Vue, state created outside the function).','<b>Service (Angular)</b> with <code>providedIn: \'root\'</code> is <b>a single instance</b> for the whole app. For one copy per component, declare it in the component’s <code>providers</code>.'],
+  s5:'5. Watching precisely',l5:['<b>Vue</b>: <code>watch</code> observes explicit sources and gives you the old value; <code>watchEffect</code> tracks everything it reads. Use <code>watch</code> when you want control.','<b>Angular</b>: inside an <code>effect</code>, use <code>untracked(() =&gt; ...)</code> to read a signal without creating a dependency.','<b>React</b>: the <code>react-hooks/exhaustive-deps</code> lint rule is your friend. If you “need” to turn it off, the effect is almost always doing too much.']},
+ sr:{k:'Senior level',h:'Three reactivity models and what they cost',lead:'The hooks API is the surface. The real decision is the model: who finds out what changed, at what granularity, and when the work is scheduled.',
+  s1:'1. From click to DOM',chain:[['setState schedules an update (batched)','Re-runs the component and its children','Virtual DOM diff','Commit to the DOM, then effects'],['A proxy detects the write to .value','Marks only the effects and components that read it','Re-renders the affected component (VDOM)','Flush in the scheduler (pre/post)'],['signal.set() marks consumers dirty','Notifies the scheduler (zoneless)','Change detection on marked views','Effects run in the scheduled cycle']],
+  p1:'React works with <b>immutable snapshots</b>: each render is a pure function of state, which helps concurrency and predictability, but the granularity is the component. Vue and Angular use a <b>push-pull dependency graph</b>: a write only marks what is dirty, and <code>computed</code> values recalculate on demand, glitch-free.',
+  s2:'2. Where each ecosystem stands now',l2:['<b>React Compiler</b>: the stable 1.0 shipped in October 2025 and applies automatic memoization at build time. Manual <code>useMemo</code>/<code>useCallback</code>/<code>React.memo</code> become the exception, as long as code follows the Rules of React (purity, immutability).','<b>Zoneless Angular</b>: change detection without zone.js became stable in v20.2 and the default from v21. Updates rely on explicit notifications (signals, template events, <code>AsyncPipe</code>, <code>markForCheck</code>), which makes signals practically mandatory in new code.','<b>Vue Vapor Mode</b>: compiles components straight to DOM operations, with no Virtual DOM. It is opt-in per component and, at the end of 2026, still in the Vue 3.6 release-candidate phase, so it is not recommended for production.'],
+  s3:'3. Scheduling and production traps',l3:['<b>React StrictMode</b> mounts, unmounts and mounts again in dev. If your effect breaks under that, it is not idempotent and will break with Suspense, Activity or Fast Refresh.','<b>Transitions</b> (<code>useTransition</code>, <code>useDeferredValue</code>) mark updates as interruptible. Vue and Angular have no direct equivalent; fine-grained updates reduce the need.','<b>Vue</b>: a watcher’s <code>flush</code> decides whether you see the old DOM (<code>\'pre\'</code>, default) or the updated one (<code>\'post\'</code>). <code>nextTick()</code> waits for the next flush.','<b>Angular</b>: <code>effect()</code> is not for propagating state between signals; use <code>computed</code> or <code>linkedSignal</code> for that. Effects are for real side effects (manual DOM, logs, storage).','<b>Leaks</b>: watchers created asynchronously in Vue (after an <code>await</code> in setup) are not stopped automatically; effects created outside a context in Angular need an <code>injector</code> and manual destruction.'],
+  s4:'4. Decision criteria',l4:['<b>Team and hiring</b>: React has the largest ecosystem; Angular brings strong opinions (DI, router, forms, testing) that cut debates in large teams; Vue has the gentlest learning curve.','<b>Server state</b>: in all three, caching remote data belongs outside UI hooks (TanStack Query exists for React, Vue and Angular; Angular also has <code>httpResource</code>).','<b>Testing</b>: React Testing Library with <code>act()</code>; Vue Test Utils with <code>flushPromises</code>/<code>nextTick</code>; Angular TestBed, preferring <code>await fixture.whenStable()</code> over <code>detectChanges()</code> in zoneless apps.','<b>Rule of thumb</b>: if the problem is “renders too much”, React needs tools (compiler, memo, splitting components); Vue and Angular solve it by design. If the problem is “I don’t know why it updated”, React is usually easier to debug, because the flow is explicit.']},
+ cmp:{k:'Summary',h:'Side by side',lead:'Versions considered: React 19, Vue 3.5 and Angular 20 or newer.',head:'Aspect',test:'Test what you learned',
+  rows:[['When code runs','Whole function on every render','setup runs once','Class created once'],['Dependencies','Manual, in the [deps] array','Automatic (tracks reads)','Automatic with signals'],['Read / write state','n / setN(1) (immutable)','n.value / n.value = 1','n() / n.set(1) or n.update()'],['Lifecycle','Everything via useEffect','onMounted, onUpdated, onUnmounted…','ngOnInit, ngOnChanges, ngOnDestroy…'],['Main rule','Hooks only at the top, never in if/loops','Call composables synchronously in setup','inject() and effect() only in an injection context'],['Reusing logic','Custom hooks (useX), state per call','Composables (useX), state per call','Services + DI, singleton by default'],['Avoiding recalculation','React Compiler or useMemo/useCallback','computed cache','computed cache'],['Update granularity','Component (Virtual DOM)','Component (VDOM); Vapor Mode in RC','Marked view (signals + zoneless)']]}},
+
+es:{html:'es',title:'Rompecabezas de hooks',skip:'Saltar al contenido',navL:'Secciones',langL:'Idioma',
+ nav:['Inicio','Rompecabezas','Para niños','Junior','Semi senior','Senior','Comparativa'],
+ font:p=>`Tamaño del texto: ${p}%. Aumentar`,toDark:'Activar tema oscuro',toLight:'Activar tema claro',top:'Volver arriba',prev:'Anterior',next:'Siguiente',
+ home:{k:'React · Vue · Angular',h:'El mismo contador, tres formas de pensar',lead:'Pulsa el botón y mira qué líneas de código vuelve a ejecutar cada framework. Esa diferencia explica todo lo demás.',
+  lines:'Líneas ejecutadas',btn:'Contador',zero:'Reiniciar',init:'Al cargar la página, los tres ejecutaron todo una vez. Ahora pulsa +1.',
+  say:['React volvió a ejecutar la función entera (8 líneas). Vue y Angular solo actualizaron el trozo de pantalla que muestra el número.','Fíjate en console.log: en React se ejecuta en cada clic; en Vue y Angular se ejecutó una sola vez, al principio.','Por eso React necesita arrays de dependencias y memoización, mientras que Vue y Angular rastrean las dependencias solos.','Eso no significa que React sea lento: el Virtual DOM solo toca el DOM donde algo cambió. La diferencia es cuánto JavaScript se ejecuta.'],
+  paths:[['jogo','Rompecabezas','Encaja 24 piezas de código'],['crianca','Para niños','Con dibujos y comparaciones'],['junior','Junior','Lo básico y los errores comunes'],['pleno','Semi senior','Dependencias, limpieza, reutilización'],['senior','Senior','Modelos de reactividad y trade-offs']]},
+ game:{h:'Rompecabezas',lead:'Toca una pieza y luego el hueco correcto, o arrástrala. La fila dice qué hace la pieza; la columna, de qué framework es. Con teclado: Tab hasta una pieza, Enter, luego Tab hasta un hueco y Enter.',
+  placed:'encajadas',errs:'errores',hints:'pistas',pieces:'Piezas',hint:'Pista',reset:'Empezar de nuevo',empty:'vacío',trayEmpty:'Bandeja vacía. ¡Muy bien!',
+  intro:'<h2>Consejo de lectura</h2><p>Fíjate en los detalles: <code>.value</code> es cosa de Vue, llamar a un signal como <code>n()</code> es Angular, y los arrays de dependencias como <code>[n]</code> son React.</p>',
+  ok:'¡Encaja!',no:'No encaja',chosen:'Pieza elegida',chosenP:'Ahora elige el hueco donde encaja.',pickFirst:'Elige primero una pieza',pickFirstP:'Selecciona una pieza y luego un hueco del tablero.',hintH:'Pista',hintP:'El hueco que parpadea es el lugar de esta pieza.',
+  mRow:(r,f)=>`El concepto es correcto (${r}), pero esta pieza no es de ${f}. Fíjate en la sintaxis.`,mFw:(f,r)=>`El framework es correcto (${f}), pero esta pieza hace otra cosa, no "${r}".`,mNone:'No coinciden ni el concepto ni el framework. Lee la sintaxis con calma.',
+  win:(e)=>`<b>¡Rompecabezas completo!</b> ${e===0?'Sin ningún error.':e+' error(es) por el camino.'} Mira la <a href="#comparar">comparativa</a> o sube de nivel en <a href="#senior">Senior</a>.`,
+  rows:[['Estado local','un valor que cambia y redibuja la pantalla',['useState devuelve el valor y una función para cambiarlo. Cambiarlo vuelve a ejecutar la función del componente.','ref crea una caja reactiva. Se lee y escribe con n.value (en la plantilla el .value desaparece).','Un signal se lee llamándolo, n(), y se cambia con n.set(1) o n.update(x => x + 1).']],
+   ['Valor derivado','calculado a partir de otro',['useMemo solo recalcula cuando cambia algo del array de dependencias. Las dependencias se listan a mano.','computed descubre solo que depende de n y guarda el resultado en caché.','Mismo nombre que en Vue, misma idea: rastrea automáticamente los signals que lee dentro.']],
+   ['Efecto secundario','reaccionar a cambios (log, fetch…)',['Se ejecuta después del renderizado, cada vez que cambia algo en [n].','watch observa una fuente explícita y recibe el valor nuevo y el anterior. watchEffect rastrea solo.','effect se vuelve a ejecutar cuando cambia cualquier signal que lee. Debe crearse en un contexto de inyección (p. ej., el constructor).']],
+   ['Al montar','el componente apareció en pantalla',['No existe un hook "onMount": es un useEffect con array vacío, que se ejecuta una vez.','Hook de ciclo de vida dedicado, llamado dentro de setup.','Método de la clase (interfaz OnInit). Se ejecuta cuando llegan los inputs iniciales.']],
+   ['Al desmontar','limpieza: timers, listeners',['La limpieza es la función que devuelve el propio efecto.','Hook dedicado, pareja de onMounted.','Método de la clase (interfaz OnDestroy). Alternativa moderna: inject(DestroyRef).onDestroy(fn).']],
+   ['Referencia al DOM','obtener un elemento de la plantilla',['useRef guarda un valor mutable que no provoca un nuevo render; con <input ref={el}>, el.current apunta al elemento.','Vue 3.5+: se enlaza al elemento con ref="field" en la plantilla.','Consulta basada en signals que encuentra #field en la plantilla (sustituye al decorador @ViewChild).']],
+   ['Datos compartidos','obtener algo de un ancestro',['Lee el valor del Provider más cercano por encima en el árbol.','La pareja provide/inject: un ancestro hace provide("theme", valor).','Inyección de dependencias: el sistema de DI de Angular entrega la instancia del servicio.']],
+   ['Lógica reutilizable','extraer y compartir comportamiento',['Custom hook: una función que empieza por "use" y llama a otros hooks.','Composable: la misma convención "use", pero se ejecuta una vez dentro de setup.','Service: una clase inyectable. Puede tener signals dentro y compartirse entre componentes.']]]},
+ kid:{k:'Para quien tiene 10 años (o quiere empezar de cero)',h:'Los hooks son superpoderes para un trozo de pantalla',
+  lead:'Una web está hecha de piececitas, como un Lego. Cada pieza (un botón, un marcador, una lista) se llama <b>componente</b>. Los hooks les dan poderes: recordar cosas, reaccionar cuando algo cambia y saber cuándo aparecieron o desaparecieron.',
+  goals:'GOLES',goalBtn:'Marcar gol +1',bark:'¡Guau!',on:'entras: se enciende',off:'sales: se apaga',
+  a1:'Marcador que muestra el número de goles',a2:'Un timbre sonando y un perro ladrando',a3:'Dos habitaciones: con la puerta abierta la lámpara está encendida; con la puerta cerrada, apagada',
+  s1:['Estado: la memoria de la pieza','<p>Imagina el marcador de un partido. Tiene que <b>recordar</b> cuántos goles hubo. Cuando hay un gol, el número cambia y todos ven el marcador nuevo.</p><p>Eso es el <b>estado</b>. ¡Pulsa el botón verde para marcar un gol!</p><p class="is">En código: <code>useState</code> (React), <code>ref</code> (Vue), <code>signal</code> (Angular).</p>'],
+  s2:['Efecto: cuando pasa una cosa, pasa otra','<p>Cuando alguien toca el timbre, el perro ladra. Nadie tiene que decirle que ladre: <b>reacciona solo</b> al sonido.</p><p>Un <b>efecto</b> es eso: “cada vez que cambie el marcador, pon una canción”.</p><p class="is">En código: <code>useEffect</code>, <code>watch</code>, <code>effect</code>.</p>'],
+  s3:['Montar y desmontar: llegar e irse','<p>Cuando entras en tu cuarto, enciendes la luz. Cuando sales, la apagas para no gastar energía.</p><p>La pieza de la pantalla hace lo mismo: cuando <b>aparece</b> (se monta), puede poner en marcha un reloj; cuando <b>desaparece</b> (se desmonta), tiene que pararlo.</p><p class="is">En código: <code>onMounted</code>/<code>onUnmounted</code> (Vue), <code>ngOnInit</code>/<code>ngOnDestroy</code> (Angular) y <code>useEffect</code> con limpieza (React).</p>'],
+  diffH:'¿Y en qué se diferencian los tres?',diffP:'Los tres hacen lo mismo, pero de distinta forma. Imagina tres profesores actualizando la pizarra cuando un alumno suma un punto:',
+  trio:['Borra la pizarra <b>entera</b> y vuelve a escribirlo todo. Parece mucho trabajo, pero es rápido y así nunca se olvida de nada.','Usa un tablero de <b>notas adhesivas mágicas</b>. Solo cambia la nota que cambió; el resto se queda quieto.','Es una <b>escuela organizada</b>: tiene secretaría (que guarda y entrega cosas), timbre de entrada y de salida, y ahora también notas mágicas (los signals).']},
+ jr:{k:'Nivel junior',h:'Qué es un hook y cómo usarlo sin perderse',lead:'Los hooks (en Vue, “composables”) son funciones que conectan tu componente con el sistema de reactividad del framework: guardar estado, calcular valores derivados, ejecutar efectos y reaccionar al ciclo de vida.',
+  s1:'El mismo contador en los tres',notes:['Nunca cambias <code>n</code> directamente: llamas a <code>setN</code> y React vuelve a ejecutar la función <code>Counter</code> con el valor nuevo.','En el script usas <code>n.value</code>; en la plantilla Vue quita el <code>.value</code> por ti. Puedes cambiarlo directamente: <code>n.value++</code>.','Un signal se lee <b>llamándolo</b> como función: <code>n()</code>. Para cambiarlo, usa <code>set</code> o <code>update</code>.'],
+  s2:'Los errores que todo junior comete (y no pasa nada)',
+  errs:[['Llamar a un hook dentro de un <code>if</code> o un bucle. Los hooks siempre van arriba de la función.','Mutar el estado: <code>list.push(x)</code> no redibuja. Usa <code>setList([...list, x])</code>.','Olvidar una variable en el array de dependencias de <code>useEffect</code>.'],['Olvidar el <code>.value</code> en el script y comparar el objeto <code>ref</code> en lugar del valor.','Desestructurar un <code>reactive()</code>: <code>const { a } = state</code> pierde la reactividad. Usa <code>toRefs</code>.','Usar <code>watch</code> cuando bastaría un <code>computed</code>.'],['Olvidar los paréntesis en la plantilla: <code>{{ n }}</code> muestra la función; lo correcto es <code>{{ n() }}</code>.','Cambiar un objeto dentro del signal sin <code>set</code>/<code>update</code>: Angular no se entera.','Crear <code>effect()</code> fuera del constructor o de un contexto de inyección.']],
+  s3:'Orden de estudio sugerido',steps:['<b>Estado</b>: <code>useState</code> / <code>ref</code> / <code>signal</code>.','<b>Valores derivados</b>: <code>useMemo</code> / <code>computed</code> / <code>computed</code>. Mejor derivar que duplicar estado.','<b>Efectos</b>: solo para hablar con el mundo exterior (título, API, timers, localStorage).','<b>Ciclo de vida</b>: montar y desmontar, limpiando siempre lo que pusiste en marcha.','<b>Compartir</b>: contexto / <code>provide</code>+<code>inject</code> / servicios.'],
+  after:'Después, juega al <a href="#jogo">rompecabezas</a>: si aciertas sin pistas, estás listo para el nivel semi senior.'},
+ pl:{k:'Nivel semi senior',h:'Dependencias, limpieza y reutilización: donde viven los bugs',lead:'Ya usas los hooks. Ahora el foco es entender <b>cuándo</b> se ejecuta el código y <b>qué ve</b>, porque ahí nacen los bugs difíciles.',
+  s1:'1. Closures obsoletas (stale closures)',p1:'En React, cada render crea variables nuevas. Una función creada en un render “ve” los valores de ese render para siempre. En Vue y Angular lees la fuente viva (<code>n.value</code>, <code>n()</code>), así que el problema casi no existe.',
+  tBug:'React (bug)',tOk:'React (correcto)',cm:'¡n siempre vale 0 aquí!',nBug:'El contador se queda en 1: el intervalo ve el <code>n</code> del primer render.',nOk:'La forma funcional siempre recibe el valor más reciente, sin necesitar <code>n</code> en las dependencias.',nVA:'El setup de Vue y la clase de Angular se ejecutan una vez; la referencia al estado es siempre la misma.',
+  s2:'2. Limpia lo que pongas en marcha',p2:'Una petición que vuelve cuando el usuario ya cambió de pantalla es la fuente clásica de datos erróneos. Los tres permiten cancelar cuando el efecto se repite o el componente se va:',
+  s3:'3. Deriva, no sincronices',p3:'Una señal de alerta: un efecto cuyo único trabajo es copiar un estado en otro. Provoca renders extra y momentos de datos incoherentes. Usa un valor derivado:',p3b:'En Angular, cuando un valor derivado también debe poder editarse (p. ej., un elemento seleccionado que se reinicia al cambiar la lista), existe <code>linkedSignal()</code>.',
+  s4:'4. Reutilización: ¿cada llamada crea un estado nuevo?',p4:'Una diferencia importante y poco comentada:',l4:['<b>Custom hook (React)</b> y <b>composable (Vue)</b>: cada componente que llama a <code>useCart()</code> recibe <b>su propia copia</b> del estado. Para compartirlo, sube el estado (contexto, store o, en Vue, un estado creado fuera de la función).','<b>Service (Angular)</b> con <code>providedIn: \'root\'</code> es <b>una única instancia</b> para toda la app. Para tener una copia por componente, decláralo en los <code>providers</code> del componente.'],
+  s5:'5. Observar con precisión',l5:['<b>Vue</b>: <code>watch</code> observa fuentes explícitas y te da el valor anterior; <code>watchEffect</code> rastrea todo lo que lee. Usa <code>watch</code> cuando quieras control.','<b>Angular</b>: dentro de un <code>effect</code>, usa <code>untracked(() =&gt; ...)</code> para leer un signal sin crear dependencia.','<b>React</b>: la regla de lint <code>react-hooks/exhaustive-deps</code> es tu amiga. Si “necesitas” desactivarla, casi siempre el efecto hace demasiado.']},
+ sr:{k:'Nivel senior',h:'Tres modelos de reactividad y lo que cuestan',lead:'La API de los hooks es la superficie. La decisión de verdad es el modelo: quién descubre qué cambió, con qué granularidad y cuándo se programa el trabajo.',
+  s1:'1. Del clic al DOM',chain:[['setState programa la actualización (por lotes)','Vuelve a ejecutar el componente y sus hijos','Diff del Virtual DOM','Commit en el DOM y luego los efectos'],['Un proxy detecta la escritura en .value','Marca solo los efectos y componentes que lo leyeron','Re-render del componente afectado (VDOM)','Flush en el scheduler (pre/post)'],['signal.set() marca consumidores como sucios','Avisa al scheduler (zoneless)','Detección de cambios en las vistas marcadas','Los effects se ejecutan en el ciclo programado']],
+  p1:'React trabaja con <b>snapshots inmutables</b>: cada render es una función pura del estado, lo que facilita la concurrencia y la previsibilidad, pero la granularidad es el componente. Vue y Angular usan un <b>grafo de dependencias push-pull</b>: una escritura solo marca lo que está sucio y los <code>computed</code> recalculan bajo demanda, sin glitches.',
+  s2:'2. Dónde está cada ecosistema ahora',l2:['<b>React Compiler</b>: la versión 1.0 estable salió en octubre de 2025 y aplica memoización automática en el build. <code>useMemo</code>/<code>useCallback</code>/<code>React.memo</code> manuales pasan a ser la excepción, siempre que el código siga las reglas de React (pureza, inmutabilidad).','<b>Angular zoneless</b>: la detección de cambios sin zone.js se volvió estable en la v20.2 y es la opción por defecto desde la v21. Las actualizaciones dependen de notificaciones explícitas (signals, eventos de plantilla, <code>AsyncPipe</code>, <code>markForCheck</code>), lo que vuelve los signals prácticamente obligatorios en código nuevo.','<b>Vue Vapor Mode</b>: compila los componentes directamente a operaciones del DOM, sin Virtual DOM. Es opcional por componente y, a finales de 2026, sigue en fase release candidate de Vue 3.6, así que no se recomienda para producción.'],
+  s3:'3. Planificación y trampas en producción',l3:['<b>React StrictMode</b> monta, desmonta y vuelve a montar en desarrollo. Si tu efecto falla con eso, no es idempotente y fallará con Suspense, Activity o Fast Refresh.','<b>Transiciones</b> (<code>useTransition</code>, <code>useDeferredValue</code>) marcan actualizaciones como interrumpibles. Vue y Angular no tienen un equivalente directo; la granularidad fina reduce la necesidad.','<b>Vue</b>: el <code>flush</code> del watcher decide si ves el DOM anterior (<code>\'pre\'</code>, por defecto) o el actualizado (<code>\'post\'</code>). <code>nextTick()</code> espera al siguiente flush.','<b>Angular</b>: <code>effect()</code> no sirve para propagar estado entre signals; para eso usa <code>computed</code> o <code>linkedSignal</code>. Los effects son para efectos secundarios reales (DOM manual, logs, storage).','<b>Fugas</b>: los watchers creados de forma asíncrona en Vue (tras un <code>await</code> en setup) no se detienen solos; los effects creados fuera de contexto en Angular necesitan un <code>injector</code> y destrucción manual.'],
+  s4:'4. Criterios de decisión',l4:['<b>Equipo y contratación</b>: React tiene el mayor ecosistema; Angular trae opiniones fuertes (DI, router, formularios, tests) que reducen debates en equipos grandes; Vue tiene la curva de entrada más suave.','<b>Estado del servidor</b>: en los tres, la caché de datos remotos debe vivir fuera de los hooks de UI (TanStack Query existe para React, Vue y Angular; Angular también tiene <code>httpResource</code>).','<b>Tests</b>: React Testing Library con <code>act()</code>; Vue Test Utils con <code>flushPromises</code>/<code>nextTick</code>; Angular TestBed, prefiriendo <code>await fixture.whenStable()</code> a <code>detectChanges()</code> en apps zoneless.','<b>Regla práctica</b>: si el problema es “renderiza demasiado”, React pide herramientas (compiler, memo, dividir componentes); Vue y Angular lo resuelven por diseño. Si el problema es “no sé por qué se actualizó”, React suele ser más fácil de depurar, porque el flujo es explícito.']},
+ cmp:{k:'Resumen',h:'Lado a lado',lead:'Versiones consideradas: React 19, Vue 3.5 y Angular 20 o posterior.',head:'Aspecto',test:'Pon a prueba lo aprendido',
+  rows:[['Cuándo se ejecuta el código','La función entera en cada render','setup se ejecuta una vez','La clase se crea una vez'],['Dependencias','Manuales, en el array [deps]','Automáticas (rastrea lecturas)','Automáticas con signals'],['Leer / escribir estado','n / setN(1) (inmutable)','n.value / n.value = 1','n() / n.set(1) o n.update()'],['Ciclo de vida','Todo con useEffect','onMounted, onUpdated, onUnmounted…','ngOnInit, ngOnChanges, ngOnDestroy…'],['Regla principal','Hooks solo arriba, nunca en if/bucles','Llamar a composables de forma síncrona en setup','inject() y effect() solo en contexto de inyección'],['Reutilizar lógica','Custom hooks (useX), estado por llamada','Composables (useX), estado por llamada','Services + DI, singleton por defecto'],['Evitar recálculos','React Compiler o useMemo/useCallback','Caché de computed','Caché de computed'],['Granularidad de actualización','Componente (Virtual DOM)','Componente (VDOM); Vapor Mode en RC','Vista marcada (signals + zoneless)']]}}
+};
+
+/* ===== estado ===== */
+let lang=store.get('hk-lang');
+if(!T[lang]){const n=(navigator.language||'pt').slice(0,2);lang=T[n]?n:'pt'}
+let t=T[lang];
+const ZOOMS=[1,1.15,1.3];let zi=+(store.get('hk-zoom')||0);if(!ZOOMS[zi])zi=0;
+const G={placed:new Set(),sel:null,err:0,hints:0,order:[...Array(24)].map((_,i)=>'rva'[i%3]+Math.floor(i/3)).sort(()=>Math.random()-.5),last:null};
+const D={num:0,cnt:{r:8,v:8,a:8},say:null};
+let gols=3,firstRoute=true;
+
+/* ===== helpers de render ===== */
+let tabSeq=0;
+function tabs(label,items){const id='tb'+(tabSeq++);
+  return `<div class="tabs" role="tablist" aria-label="${esc(label)}">${items.map((it,i)=>`<button role="tab" class="${it.c}" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${i===0}" tabindex="${i===0?0:-1}">${esc(it.label)}</button>`).join('')}</div>`+
+  items.map((it,i)=>`<div class="tabp" role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-t${i}" ${i?'hidden':''}><pre><code>${esc(it.code)}</code></pre>${it.note?`<p>${it.note}</p>`:''}</div>`).join('');}
+const nav=(p,n)=>{const i=VIEWS.indexOf(p),j=VIEWS.indexOf(n);return `<nav class="next" aria-label="${t.prev} / ${t.next}">${p?`<a href="#${p}">← ${t.nav[i]}</a>`:'<span></span>'}${n?`<a href="#${n}" style="text-align:right">${n==='jogo'&&p==='senior'?t.cmp.test:t.next}<b>${t.nav[j]} →</b></a>`:''}</nav>`};
+const head=(k,h,lead)=>`${k?`<p class="kicker">${k}</p>`:''}<h1 tabindex="-1">${h}</h1>${lead?`<p class="lead">${lead}</p>`:''}`;
+const ul=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+
+const R={
+inicio(){const h=t.home;return head(h.k,h.h,h.lead)+
+ `<div class="ctl"><button class="big" id="plus">${h.btn}: ${D.num} &nbsp;+1</button><button class="ghost" id="zero">${h.zero}</button></div>
+ <p class="say" id="say" aria-live="polite">${D.say===null?h.init:h.say[D.say]}</p>
+ <div class="demo">${['r','v','a'].map(f=>`<div class="pane ${f}"><header><b>${FW[f]}</b><span>${{r:'useState',v:'ref',a:'signal'}[f]}</span></header><div class="lines" id="d${f}" aria-hidden="true">${DEMO[f].map(l=>`<div class="ln">${esc(l)}</div>`).join('')}</div><footer><span>${h.lines}</span><b id="c${f}">${D.cnt[f]}</b></footer></div>`).join('')}</div>
+ <div class="paths">${h.paths.map(p=>`<a class="path" href="#${p[0]}"><b>${p[1]}</b><span>${p[2]}</span></a>`).join('')}</div>`},
+jogo(){const g=t.game;return `<div class="top"><div>${head('',g.h,g.lead)}</div><div class="stats"><span><b id="sOk"></b>${g.placed}</span><span><b id="sErr"></b>${g.errs}</span><span><b id="sHint"></b>${g.hints}</span></div></div>
+ <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+ <div class="game"><div class="board" id="board"></div>
+ <aside class="side"><section aria-labelledby="pcsH"><h2 id="pcsH">${g.pieces}</h2><div class="pcs" id="tray"></div>
+ <div class="ctl" style="margin-top:6px;gap:16px"><button class="ghost" id="hintBtn">${g.hint}</button><button class="ghost" id="resetBtn">${g.reset}</button></div></section>
+ <section class="fb" id="fb" aria-live="polite"></section><div class="win" id="win"></div></aside></div>`},
+crianca(){const k=t.kid;
+ const art1=`<svg viewBox="0 0 320 200" role="img" aria-label="${esc(k.a1)}"><rect x="60" y="24" width="200" height="120" rx="14" fill="var(--ink)"/><text x="160" y="58" text-anchor="middle" style="font:600 14px Inter;fill:var(--bg);opacity:.75">${k.goals}</text><text x="160" y="124" text-anchor="middle" id="kidNum" style="font:700 58px 'Space Grotesk';fill:var(--sun)">${gols}</text><rect x="150" y="144" width="20" height="40" fill="var(--line)"/><rect x="110" y="182" width="100" height="8" rx="4" fill="var(--line)"/></svg>`;
+ const art2=`<svg viewBox="0 0 320 200" role="img" aria-label="${esc(k.a2)}"><rect x="40" y="60" width="70" height="90" rx="10" fill="var(--line)"/><circle cx="75" cy="105" r="18" fill="var(--sun)"/><circle cx="75" cy="105" r="8" fill="var(--ink)" opacity=".25"/><path d="M120 100 q12 5 0 10 M132 92 q22 13 0 26 M144 84 q32 21 0 42" stroke="var(--mut)" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="230" cy="146" rx="46" ry="24" fill="var(--ink)" opacity=".85"/><rect x="196" y="160" width="8" height="22" rx="3" fill="var(--ink)" opacity=".85"/><rect x="252" y="160" width="8" height="22" rx="3" fill="var(--ink)" opacity=".85"/><circle cx="264" cy="118" r="22" fill="var(--ink)" opacity=".85"/><path d="M272 98 l10 -18 l6 22z" fill="var(--ink)" opacity=".85"/><circle cx="270" cy="114" r="3" fill="var(--bg)"/><rect x="184" y="34" width="110" height="40" rx="12" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="239" y="60" text-anchor="middle" class="svgt">${k.bark}</text></svg>`;
+ const art3=`<svg viewBox="0 0 320 200" role="img" aria-label="${esc(k.a3)}"><rect x="20" y="40" width="130" height="130" rx="10" fill="var(--line)" opacity=".6"/><rect x="170" y="40" width="130" height="130" rx="10" fill="var(--line)" opacity=".6"/><line x1="85" y1="40" x2="85" y2="64" stroke="var(--mut)" stroke-width="2"/><circle cx="85" cy="76" r="13" fill="var(--sun)"/><path d="M85 98v10M62 80h-10M118 80h-10M68 94l-7 7M102 94l7 7" stroke="var(--sun)" stroke-width="3" stroke-linecap="round"/><rect x="40" y="110" width="34" height="60" fill="var(--ink)" opacity=".2"/><path d="M40 110 l-10 8 v58 l10 -6z" fill="var(--ink)" opacity=".5"/><line x1="235" y1="40" x2="235" y2="64" stroke="var(--mut)" stroke-width="2"/><circle cx="235" cy="76" r="13" fill="var(--mut)" opacity=".5"/><rect x="190" y="110" width="34" height="60" fill="var(--ink)" opacity=".6"/><text x="85" y="28" text-anchor="middle" class="svgs">${k.on}</text><text x="235" y="28" text-anchor="middle" class="svgs">${k.off}</text></svg>`;
+ const tr=[`<svg viewBox="0 0 200 120" aria-hidden="true"><rect x="10" y="10" width="150" height="90" rx="6" fill="var(--ink)" opacity=".85"/><g stroke="var(--bg)" stroke-width="3" opacity=".5" stroke-linecap="round"><path d="M30 35h80M30 55h100M30 75h60"/></g><rect x="130" y="64" width="54" height="26" rx="5" transform="rotate(-18 157 77)" fill="var(--re)"/></svg>`,
+  `<svg viewBox="0 0 200 120" aria-hidden="true"><rect x="10" y="10" width="180" height="100" rx="6" fill="var(--line)"/><rect x="24" y="24" width="44" height="34" rx="3" fill="var(--sun)" opacity=".7"/><rect x="78" y="24" width="44" height="34" rx="3" fill="var(--sun)" opacity=".7"/><rect x="132" y="24" width="44" height="34" rx="3" fill="var(--vu)"/><rect x="24" y="66" width="44" height="34" rx="3" fill="var(--sun)" opacity=".7"/><rect x="78" y="66" width="44" height="34" rx="3" fill="var(--sun)" opacity=".7"/><text x="154" y="47" text-anchor="middle" style="font:700 15px 'Space Grotesk';fill:var(--bg)">4</text></svg>`,
+  `<svg viewBox="0 0 200 120" aria-hidden="true"><path d="M30 110V50l50-30 50 30v60z" fill="var(--line)"/><rect x="65" y="72" width="30" height="38" fill="var(--ng)"/><rect x="40" y="58" width="16" height="14" fill="var(--card)"/><rect x="104" y="58" width="16" height="14" fill="var(--card)"/><path d="M160 40a14 14 0 0 1 14 14v12h-28V54a14 14 0 0 1 14-14z" fill="var(--sun)"/><circle cx="160" cy="70" r="4" fill="var(--sun)"/></svg>`];
+ return head(k.k,k.h,k.lead)+
+ `<div class="kid"><div class="art">${art1}<button class="kidbtn" id="kidBtn">${k.goalBtn}</button></div><div><h2>${k.s1[0]}</h2>${k.s1[1]}</div></div>
+ <div class="kid flip"><div class="art">${art2}</div><div><h2>${k.s2[0]}</h2>${k.s2[1]}</div></div>
+ <div class="kid"><div class="art">${art3}</div><div><h2>${k.s3[0]}</h2>${k.s3[1]}</div></div>
+ <div class="sec"><h2>${k.diffH}</h2><p>${k.diffP}</p><div class="trio">${['r','v','a'].map((f,i)=>`<div class="${f}">${tr[i]}<b>${FW[f]}</b><p>${k.trio[i]}</p></div>`).join('')}</div></div>`+nav('inicio','junior')},
+junior(){const j=t.jr;return head(j.k,j.h,j.lead)+
+ `<div class="sec"><h2>${j.s1}</h2>${tabs(j.s1,['r','v','a'].map((f,i)=>({label:FW[f],c:f,code:CODE.jr[f],note:j.notes[i]})))}</div>
+ <div class="sec"><h2>${j.s2}</h2><div class="errs">${['r','v','a'].map((f,i)=>`<div class="err ${f}"><h3>${FW[f]}</h3>${ul(j.errs[i])}</div>`).join('')}</div></div>
+ <div class="sec"><h2>${j.s3}</h2><ol class="steps">${j.steps.map(s=>`<li>${s}</li>`).join('')}</ol><p>${j.after}</p></div>`+nav('crianca','pleno')},
+pleno(){const p=t.pl;return head(p.k,p.h,p.lead)+
+ `<div class="sec"><h2>${p.s1}</h2><p>${p.p1}</p>${tabs(p.s1,[{label:p.tBug,c:'r',code:CODE.staleBug(p.cm),note:p.nBug},{label:p.tOk,c:'r',code:CODE.staleOk,note:p.nOk},{label:'Vue / Angular',c:'v',code:CODE.staleVA,note:p.nVA}])}</div>
+ <div class="sec"><h2>${p.s2}</h2><p>${p.p2}</p>${tabs(p.s2,['r','v','a'].map(f=>({label:FW[f],c:f,code:CODE.clean[f]})))}</div>
+ <div class="sec"><h2>${p.s3}</h2><p>${p.p3}</p><pre><code>${esc(CODE.derive)}</code></pre><p>${p.p3b}</p></div>
+ <div class="sec"><h2>${p.s4}</h2><p>${p.p4}</p>${ul(p.l4)}</div>
+ <div class="sec"><h2>${p.s5}</h2>${ul(p.l5)}</div>`+nav('junior','senior')},
+senior(){const s=t.sr;return head(s.k,s.h,s.lead)+
+ `<div class="sec"><h2>${s.s1}</h2><div class="flow">${['r','v','a'].map((f,i)=>`<div class="${f}"><h3>${FW[f]}</h3><ol class="chain">${s.chain[i].map(x=>`<li>${x}</li>`).join('')}</ol></div>`).join('')}</div><p>${s.p1}</p></div>
+ <div class="sec"><h2>${s.s2}</h2>${ul(s.l2)}</div><div class="sec"><h2>${s.s3}</h2>${ul(s.l3)}</div><div class="sec"><h2>${s.s4}</h2>${ul(s.l4)}</div>`+nav('pleno','comparar')},
+comparar(){const c=t.cmp,H=[c.head,'React','Vue','Angular'];return head(c.k,c.h,c.lead)+
+ `<table class="stack"><caption class="sr">${c.h}</caption><thead><tr><th scope="col">${c.head}</th><th scope="col" class="r">React</th><th scope="col" class="v">Vue</th><th scope="col" class="a">Angular</th></tr></thead><tbody>${c.rows.map(r=>`<tr><th scope="row">${esc(r[0])}</th>${r.slice(1).map((x,i)=>`<td data-l="${H[i+1]}">${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`+
+ `<nav class="next" aria-label="${t.prev} / ${t.next}"><a href="#senior">← ${t.nav[5]}</a><a href="#jogo" style="text-align:right">${c.test}<b>${t.nav[1]} →</b></a></nav>`}
+};
+
+/* ===== quebra-cabeça ===== */
+const rowT=i=>t.game.rows[i][0];
+function drawBoard(){const g=t.game;
+ let h='<div class="corner"></div>'+['r','v','a'].map(f=>`<div class="hd ${f}" aria-hidden="true">${FW[f]}</div>`).join('');
+ g.rows.forEach((row,i)=>{h+=`<div class="rl">${row[0]}<small>${row[1]}</small></div>`;
+  ['r','v','a'].forEach(f=>{const id=f+i,ok=G.placed.has(id),code=PZ[i][f];
+   h+=`<button class="slot ${f}${ok?' done':''}" data-id="${id}" ${ok?'aria-disabled="true"':''} aria-label="${esc(row[0])}, ${FW[f]}: ${ok?esc(code):g.empty}">${ok?'<code>'+esc(code)+'</code>':'<span aria-hidden="true">?</span>'}</button>`})});
+ $('#board').innerHTML=h;$('#board').classList.toggle('armed',!!G.sel);
+}
+function drawTray(){const left=G.order.filter(id=>!G.placed.has(id));
+ $('#tray').innerHTML=left.map(id=>`<button class="pc" draggable="true" data-p="${id}" aria-pressed="${G.sel===id}">${esc(PZ[+id.slice(1)][id[0]])}</button>`).join('')||`<p style="color:var(--mut);margin:0">${t.game.trayEmpty}</p>`;
+ $('#board').classList.toggle('armed',!!G.sel);}
+function stats(){$('#sOk').textContent=G.placed.size+'/24';$('#sErr').textContent=G.err;$('#sHint').textContent=G.hints;$('#prog').style.width=(G.placed.size/24*100)+'%';
+ $('#win').innerHTML=G.placed.size===24?t.game.win(G.err):'';}
+function fbMsg(){const g=t.game,l=G.last;let h=g.intro;if(l){const code=l.id?PZ[+l.id.slice(1)][l.id[0]]:'';
+ if(l.k==='ok'){const f=l.id[0],i=+l.id.slice(1);h=`<h2 class="ok">${g.ok}</h2><span class="tag ${f}">${FW[f]}</span><b>${rowT(i)}</b><pre><code>${esc(code)}</code></pre><p>${esc(g.rows[i][2]['rva'.indexOf(f)])}</p>`}
+ else if(l.k==='no'){const p=l.id,sf=l.slot[0],si=+l.slot.slice(1);let m=g.mNone;if(+p.slice(1)===si)m=g.mRow(rowT(si),FW[sf]);else if(p[0]===sf)m=g.mFw(FW[sf],rowT(si));h=`<h2 class="no">${g.no}</h2><pre><code>${esc(code)}</code></pre><p>${esc(m)}</p>`}
+ else if(l.k==='sel')h=`<h2>${g.chosen}</h2><pre><code>${esc(code)}</code></pre><p>${g.chosenP}</p>`;
+ else if(l.k==='pick')h=`<h2>${g.pickFirst}</h2><p>${g.pickFirstP}</p>`;
+ else if(l.k==='hint')h=`<h2>${g.hintH}</h2><pre><code>${esc(code)}</code></pre><p>${g.hintP}</p>`;}
+ $('#fb').innerHTML=h;}
+function renderGame(){drawBoard();drawTray();stats();fbMsg();}
+function tryPlace(pid,sid){if(!pid||G.placed.has(sid))return;
+ if(pid===sid){G.placed.add(sid);G.sel=null;G.last={k:'ok',id:pid};renderGame();const nx=$('#tray .pc');if(nx)nx.focus();}
+ else{G.err++;G.last={k:'no',id:pid,slot:sid};stats();fbMsg();const s=document.querySelector(`.slot[data-id="${sid}"]`);s.classList.remove('bad');void s.offsetWidth;s.classList.add('bad');}}
+function resetGame(){G.placed=new Set();G.sel=null;G.err=0;G.hints=0;G.last=null;G.order.sort(()=>Math.random()-.5);renderGame();}
+
+/* ===== tema, idioma, texto ===== */
+const sysDark=matchMedia('(prefers-color-scheme: dark)');
+const root=document.documentElement;
+const curTheme=()=>root.dataset.hk||root.dataset.theme||(sysDark.matches?'dark':'light');
+function setTheme(n){root.dataset.hk=n;root.style.setProperty('color-scheme',n,'important')}
+const ICON={sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'};
+function paintTheme(){const d=curTheme()==='dark';const b=$('#themeBtn');b.innerHTML=d?ICON.sun:ICON.moon;b.setAttribute('aria-label',d?t.toLight:t.toDark);b.title=b.getAttribute('aria-label')}
+const savedTheme=store.get('hk-theme');if(savedTheme==='dark'||savedTheme==='light')setTheme(savedTheme);
+new MutationObserver(paintTheme).observe(root,{attributes:true,attributeFilter:['data-theme']});
+sysDark.addEventListener('change',paintTheme);
+function applyZoom(){document.body.style.zoom=ZOOMS[zi];const b=$('#fontBtn');b.setAttribute('aria-label',t.font(Math.round(ZOOMS[zi]*100)));b.title=b.getAttribute('aria-label');b.textContent=zi===2?'A−':'A+'}
+
+function renderAll(){
+ tabSeq=0;document.documentElement.lang=t.html;document.title=t.title;
+ $('#skip').textContent=t.skip;$('#nav').setAttribute('aria-label',t.navL);$('#langs').setAttribute('aria-label',t.langL);
+ $('#toTop').setAttribute('aria-label',t.top);$('#toTop').title=t.top;
+ document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+ $('#links').innerHTML=VIEWS.map((v,i)=>`<a href="#${v}">${t.nav[i]}</a>`).join('');
+ VIEWS.forEach(v=>{$('#v-'+v).innerHTML=R[v]()});
+ renderGame();paintTheme();applyZoom();markNav();
+}
+function markNav(){const v=cur();document.querySelectorAll('#links a').forEach(a=>{const on=a.getAttribute('href')==='#'+v;if(on){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'center'})}else a.removeAttribute('aria-current')})}
+const cur=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'inicio'};
+function route(){const v=cur();
+ document.querySelectorAll('.view').forEach(el=>el.classList.toggle('show',el.id==='v-'+v));markNav();
+ window.scrollTo(0,0);if(!firstRoute){const h=$('#v-'+v+' h1');if(h)h.focus({preventScroll:true})}firstRoute=false;}
+
+/* ===== eventos (delegados) ===== */
+function flash(){['r','v','a'].forEach(f=>{HIT[f].forEach(i=>{const el=$('#d'+f).children[i];el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),450)});D.cnt[f]+=HIT[f].length;$('#c'+f).textContent=D.cnt[f]})}
+document.addEventListener('click',e=>{const el=e.target;
+ if(el.closest('#skip')){e.preventDefault();const h=$('#v-'+cur()+' h1');if(h)h.focus();return}
+ const lb=el.closest('#langs button');if(lb){lang=lb.dataset.lang;t=T[lang];store.set('hk-lang',lang);renderAll();route();lb.focus();return}
+ if(el.closest('#themeBtn')){const n=curTheme()==='dark'?'light':'dark';setTheme(n);store.set('hk-theme',n);paintTheme();return}
+ if(el.closest('#fontBtn')){zi=(zi+1)%ZOOMS.length;store.set('hk-zoom',zi);applyZoom();return}
+ if(el.closest('#toTop')){window.scrollTo({top:0,behavior:'smooth'});const h=$('#v-'+cur()+' h1');if(h)h.focus({preventScroll:true});return}
+ if(el.closest('#plus')){D.num++;D.say=Math.min(D.num-1,t.home.say.length-1);$('#plus').innerHTML=`${t.home.btn}: ${D.num} &nbsp;+1`;flash();$('#say').textContent=t.home.say[D.say];return}
+ if(el.closest('#zero')){D.num=0;D.cnt={r:8,v:8,a:8};D.say=null;['r','v','a'].forEach(f=>$('#c'+f).textContent=8);$('#plus').innerHTML=`${t.home.btn}: 0 &nbsp;+1`;$('#say').textContent=t.home.init;return}
+ if(el.closest('#kidBtn')){gols++;$('#kidNum').textContent=gols;$('#sr').textContent=gols;return}
+ const pc=el.closest('.pc');if(pc){G.sel=G.sel===pc.dataset.p?null:pc.dataset.p;G.last=G.sel?{k:'sel',id:G.sel}:null;drawTray();fbMsg();const again=document.querySelector(`.pc[data-p="${pc.dataset.p}"]`);if(again)again.focus();return}
+ const sl=el.closest('.slot');if(sl){if(sl.classList.contains('done'))return;if(!G.sel){G.last={k:'pick'};fbMsg();return}tryPlace(G.sel,sl.dataset.id);return}
+ if(el.closest('#hintBtn')){const id=G.sel||G.order.find(x=>!G.placed.has(x));if(!id)return;G.sel=id;G.hints++;G.last={k:'hint',id};drawTray();stats();fbMsg();
+  const s=document.querySelector(`.slot[data-id="${id}"]`);s.classList.remove('hint');void s.offsetWidth;s.classList.add('hint');s.scrollIntoView({block:'nearest',behavior:'smooth'});s.focus({preventScroll:true});return}
+ if(el.closest('#resetBtn')){resetGame();return}
+ const tb=el.closest('[role=tab]');if(tb)selectTab(tb);
+});
+function selectTab(tb){const list=tb.parentElement;list.querySelectorAll('[role=tab]').forEach(b=>{const on=b===tb;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;document.getElementById(b.getAttribute('aria-controls')).hidden=!on})}
+document.addEventListener('keydown',e=>{const tb=e.target.closest&&e.target.closest('[role=tab]');if(!tb)return;
+ const all=[...tb.parentElement.querySelectorAll('[role=tab]')];let i=all.indexOf(tb);
+ if(e.key==='ArrowRight')i=(i+1)%all.length;else if(e.key==='ArrowLeft')i=(i-1+all.length)%all.length;else if(e.key==='Home')i=0;else if(e.key==='End')i=all.length-1;else return;
+ e.preventDefault();all[i].focus();selectTab(all[i]);});
+document.addEventListener('dragstart',e=>{const b=e.target.closest&&e.target.closest('.pc');if(!b)return;G.sel=b.dataset.p;e.dataTransfer.setData('text/plain',G.sel);$('#board').classList.add('armed')});
+document.addEventListener('dragover',e=>{const s=e.target.closest&&e.target.closest('.slot:not(.done)');if(s){e.preventDefault();s.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s)s.classList.remove('over')});
+document.addEventListener('drop',e=>{const s=e.target.closest&&e.target.closest('.slot');if(!s)return;e.preventDefault();s.classList.remove('over');tryPlace(e.dataTransfer.getData('text/plain')||G.sel,s.dataset.id)});
+const topBtn=$('#toTop');addEventListener('scroll',()=>topBtn.classList.toggle('on',scrollY>500),{passive:true});
+addEventListener('hashchange',route);
+
+renderAll();route();
+}</script>
+</body>
+</html>
