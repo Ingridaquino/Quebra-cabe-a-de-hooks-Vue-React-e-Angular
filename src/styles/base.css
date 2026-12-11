@@ -1,0 +1,45 @@
+/* Tokens e estilos globais. Cada componente tem o próprio <style scoped>. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f7f8fb, #0f1118);
+  --card: light-dark(#fff, #171a23);
+  --ink: light-dark(#141722, #e9ecf5);
+  --mut: light-dark(#545b6e, #a3abc0);
+  --line: light-dark(#e1e4ec, #2c3140);
+  --re: light-dark(#0a6f94, #58c4dc);
+  --vu: light-dark(#287a57, #42b883);
+  --ng: light-dark(#b8002c, #ff6680);
+  --sun: light-dark(#e0a800, #f5c542);
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+/* escolha feita no botão de tema tem prioridade sobre o tema do app hospedeiro */
+:root[data-hk=light] { color-scheme: light !important; }
+:root[data-hk=dark] { color-scheme: dark !important; }
+
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 Inter, system-ui, sans-serif; overflow-x: clip; }
+h1, h2, h3 { font-family: "Space Grotesk", Inter, sans-serif; line-height: 1.1; text-wrap: balance; margin: 0; }
+code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13px; }
+pre { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-x: auto; line-height: 1.55; }
+p code, li code, td code { background: color-mix(in srgb, var(--line) 55%, transparent); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+a { color: inherit; }
+button { font: inherit; cursor: pointer; color: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+
+.wrap { max-width: 1100px; margin: 0 auto; padding-inline: max(5vw, 16px); }
+.r { --c: var(--re); } .v { --c: var(--vu); } .a { --c: var(--ng); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* blocos de seção reaproveitados pelas views */
+.view { padding-top: clamp(28px, 5vw, 64px); padding-bottom: 96px; animation: fade .3s; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } }
+.sec { margin-top: 52px; }
+.sec h2 { font-size: 24px; margin-bottom: 10px; }
+.sec > p, .sec li { max-width: 70ch; }
+.ghost { min-height: 44px; border: 0; background: none; color: var(--mut); text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
+.ghost:hover { color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
