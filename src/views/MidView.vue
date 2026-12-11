@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import PageHeader from '../components/shared/PageHeader.vue';
+import LearnTabs from '../components/shared/LearnTabs.vue';
 import PageNav from '../components/shared/PageNav.vue';
 import CodeTabs from '../components/shared/CodeTabs.vue';
 import RichList from '../components/shared/RichList.vue';
@@ -24,6 +25,7 @@ const cleanupTabs = [
 
 <template>
   <section>
+    <LearnTabs />
     <PageHeader :kicker="pl.k" :title="pl.h" :lead="pl.lead" />
 
     <div class="sec">

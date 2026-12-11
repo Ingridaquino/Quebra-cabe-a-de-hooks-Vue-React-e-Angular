@@ -1,7 +1,9 @@
 import { ref } from 'vue';
 
-// a ordem define a navegação e os rótulos (t.nav usa o mesmo índice)
-export const VIEWS = ['inicio', 'jogo', 'crianca', 'junior', 'pleno', 'senior', 'comparar'];
+// seções da página, na ordem da navegação "anterior / próximo"
+export const VIEWS = ['inicio', 'estado', 'efeito', 'limpeza', 'derivado', 'jogo', 'crianca', 'junior', 'pleno', 'senior', 'comparar'];
+// as quatro leituras por nível ficam agrupadas em "Aprender"
+export const LEARN_VIEWS = ['crianca', 'junior', 'pleno', 'senior'];
 
 const read = () => {
   const hash = location.hash.slice(1);

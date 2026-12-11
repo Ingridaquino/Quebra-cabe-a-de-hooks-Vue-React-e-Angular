@@ -1,5 +1,6 @@
 import { ref, computed, watchEffect } from 'vue';
 import { MESSAGES } from '../i18n/messages.js';
+import { MISSION_TEXT } from '../i18n/missions.js';
 import { storage } from './storage.js';
 
 export const LANGS = ['pt', 'en', 'es'];
@@ -13,7 +14,8 @@ function initialLang() {
 
 // estado no nível do módulo: todos os componentes compartilham o mesmo idioma
 const lang = ref(initialLang());
-const t = computed(() => MESSAGES[lang.value]);
+// t.ms guarda os textos das fases-missão e do novo início
+const t = computed(() => ({ ...MESSAGES[lang.value], ms: MISSION_TEXT[lang.value] }));
 
 watchEffect(() => {
   document.documentElement.lang = t.value.html;

@@ -1,5 +1,6 @@
 <script setup>
 import PageHeader from '../components/shared/PageHeader.vue';
+import LearnTabs from '../components/shared/LearnTabs.vue';
 import PageNav from '../components/shared/PageNav.vue';
 import KidStory from '../components/kids/KidStory.vue';
 import ScoreboardArt from '../components/kids/ScoreboardArt.vue';
@@ -13,6 +14,7 @@ const { t } = useI18n();
 
 <template>
   <section>
+    <LearnTabs />
     <PageHeader :kicker="t.kid.k" :title="t.kid.h" :lead="t.kid.lead" />
 
     <KidStory :title="t.kid.s1[0]" :html="t.kid.s1[1]">
@@ -31,6 +33,6 @@ const { t } = useI18n();
       <TeacherTrio :texts="t.kid.trio" />
     </div>
 
-    <PageNav prev="inicio" next="junior" />
+    <PageNav prev="jogo" next="junior" />
   </section>
 </template>

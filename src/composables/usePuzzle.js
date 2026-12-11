@@ -1,5 +1,8 @@
 import { reactive, computed } from 'vue';
 import { PZ } from '../data/code.js';
+import { useSound } from './useSound.js';
+import { useProgress } from './useProgress.js';
+import { useCelebrate } from './useCelebrate.js';
 
 export const TOTAL = PZ.length * 3;
 
@@ -24,13 +27,20 @@ const state = reactive({
 let flashCount = 0;
 const flash = (id, kind) => { state.flash = { id, kind, n: ++flashCount }; };
 
+// 24 peças: 3 estrelas sem tropeços, 2 com até 3, 1 com mais
+const puzzleStars = (slips) => (slips === 0 ? 3 : slips <= 3 ? 2 : 1);
+
 export function usePuzzle() {
+  const { play } = useSound();
+  const { record } = useProgress();
+  const { celebrate } = useCelebrate();
   const remaining = computed(() => state.order.filter((id) => !state.placed.has(id)));
   const done = computed(() => state.placed.size === TOTAL);
 
   function select(id) {
     state.selected = state.selected === id ? null : id;
     state.feedback = state.selected ? { kind: 'sel', id } : null;
+    if (state.selected) play('pick');
   }
 
   function place(slotId, pieceId = state.selected) {
@@ -40,11 +50,19 @@ export function usePuzzle() {
       state.placed.add(slotId);
       state.selected = null;
       state.feedback = { kind: 'ok', id: pieceId };
+      if (state.placed.size === TOTAL) {
+        record('desafio', puzzleStars(state.errors + state.hints));
+        play('win');
+        celebrate();
+      } else {
+        play('place');
+      }
       return true;
     }
     state.errors++;
     state.feedback = { kind: 'no', id: pieceId, slot: slotId };
     flash(slotId, 'bad');
+    play('error');
     return false;
   }
 

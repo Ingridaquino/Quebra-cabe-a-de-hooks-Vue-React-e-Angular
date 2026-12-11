@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import PageHeader from '../components/shared/PageHeader.vue';
+import LearnTabs from '../components/shared/LearnTabs.vue';
 import PageNav from '../components/shared/PageNav.vue';
 import RichList from '../components/shared/RichList.vue';
 import { useI18n } from '../composables/useI18n.js';
@@ -12,6 +13,7 @@ const sr = computed(() => t.value.sr);
 
 <template>
   <section>
+    <LearnTabs />
     <PageHeader :kicker="sr.k" :title="sr.h" :lead="sr.lead" />
 
     <div class="sec">
